@@ -1,0 +1,18 @@
+{
+  "name": "FIELDGENIUS — Industrial Inspection Intelligence",
+  "short_name": "FIELDGENIUS",
+  "description": "Offline-first multilingual industrial inspection and Industrial Knowledge Memory instrument.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3F1E9",
+  "theme_color": "#252824",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

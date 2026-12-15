@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% block title %}Inspection Workstation | FIELDGENIUS{% endblock %}
+
+{% block content %}
+<div class="workstation-header">
+  <p class="eyebrow" data-i18n="inspect.eyebrow">INSPECTION WORKSTATION // 7-STEP FIELD PROTOCOL</p>
+  <h1 class="page-title" data-i18n="inspect.title">Component Inspection Log</h1>
+  <p class="lead-copy" data-i18n="inspect.subtitle">
+    Every step operates locally on-device. Original imagery, audio, and observations are preserved in IndexedDB until confirmed sync.
+  </p>
+</div>
+
+<form id="fg-inspection-form" class="workstation-grid" novalidate>
+  <!-- 01 — Component Identification -->
+  <section class="step-block step-block--highlight">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.01.code">01</span>
+      <h2 class="step-title" data-i18n="step.01.title">Component Identification</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.01.desc">
+      Select a registered asset or enter a component ID. OCR in Step 03 can auto-fill this field.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label" for="fg-asset-select" data-i18n="inspect.asset_select_label">Registered Equipment</label>
+      <select id="fg-asset-select" class="select">
+        <option value="" data-i18n="inspect.asset_select_placeholder">-- Choose registered asset or type ID below --</option>
+        {% for asset in assets %}
+        <option value="{{ asset.asset_tag }}">{{ asset.asset_tag }} — {{ asset.name }} ({{ asset.category }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="fg-asset-tag" data-i18n="inspect.asset_tag_label">Component ID / Asset Tag</label>
+      <input id="fg-asset-tag" name="asset_tag" type="text" class="input mono" required
+             data-i18n-placeholder="inspect.asset_tag_placeholder" placeholder="e.g. PUMP-A104 or custom serial tag">
+    </div>
+
+    <div class="field-group" style="margin-bottom:0;">
+      <label class="field-label" for="fg-inspector-name" data-i18n="inspect.inspector_label">Technician Name</label>
+      <input id="fg-inspector-name" name="inspector_name" type="text" class="input" value="Field Technician"
+             data-i18n-placeholder="inspect.inspector_placeholder" placeholder="Enter technician name">
+    </div>
+  </section>
+
+  <!-- 02 — Camera Capture -->
+  <section class="step-block step-block--highlight">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.02.code">02</span>
+      <h2 class="step-title" data-i18n="step.02.title">Camera Capture</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.02.desc">
+      Open rear inspection camera or select a photo from device storage. Saved locally as an IndexedDB image blob.
+    </p>
+
+    <div class="viewfinder-box">
+      <video id="fg-camera-video" autoplay playsinline muted hidden></video>
+      <img id="fg-camera-preview" alt="Captured component photograph" hidden>
+      <div id="fg-camera-placeholder" class="viewfinder-placeholder">
+        <span data-i18n="inspect.viewfinder_standby">VIEWFINDER STANDBY</span><br>
+        <span data-i18n="inspect.viewfinder_hint">REAR CAMERA OR FILE FALLBACK</span>
+      </div>
+      <span class="reticle-corner reticle-tl"></span>
+      <span class="reticle-corner reticle-tr"></span>
+      <span class="reticle-corner reticle-bl"></span>
+      <span class="reticle-corner reticle-br"></span>
+    </div>
+    <canvas id="fg-camera-canvas" hidden></canvas>
+
+    <div id="fg-camera-status" class="instrument-status" data-i18n="inspect.cam_idle">
+      Camera idle. Press Start Rear Camera or use photo upload fallback.
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="fg-btn-start-cam" class="btn btn-primary" data-i18n="inspect.btn_start_cam">Start Rear Camera</button>
+      <button type="button" id="fg-btn-capture" class="btn btn-dark" disabled data-i18n="inspect.btn_capture">Capture Photograph</button>
+      <button type="button" id="fg-btn-stop-cam" class="btn btn-ghost" disabled data-i18n="inspect.btn_stop_cam">Stop Camera</button>
+    </div>
+
+    <div class="btn-row" style="margin-top:10px;">
+      <label for="fg-photo-file" class="btn btn-sm" style="cursor:pointer;" data-i18n="inspect.btn_upload_photo">
+        Choose / Take Photo (Fallback)
+      </label>
+      <input id="fg-photo-file" type="file" accept="image/*" capture="environment" hidden>
+      <button type="button" id="fg-btn-clear-photo" class="btn btn-sm btn-ghost" disabled data-i18n="inspect.btn_retake">Clear Photo</button>
+    </div>
+  </section>
+
+  <!-- 03 — OCR Identification -->
+  <section class="step-block">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.03.code">03</span>
+      <h2 class="step-title" data-i18n="step.03.title">OCR Identification</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.03.desc">
+      Extract equipment labels and serial numbers using locally cached Tesseract.js language packs (offline-ready).
+    </p>
+
+    <div class="field-group">
+      <label class="field-label" for="fg-ocr-lang" data-i18n="inspect.ocr_lang_label">OCR Script Pack (Cached Locally)</label>
+      <select id="fg-ocr-lang" class="select">
+        <option value="eng" data-i18n="inspect.ocr_opt_eng">English (eng) — Cached Offline</option>
+        <option value="hin" data-i18n="inspect.ocr_opt_hin">Hindi / Devanagari (hin) — Cached Offline</option>
+        <option value="eng+hin" data-i18n="inspect.ocr_opt_both">English + Hindi (eng+hin) — Cached Offline</option>
+      </select>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button type="button" id="fg-btn-run-ocr" class="btn btn-dark" data-i18n="inspect.btn_run_ocr">Run Offline OCR</button>
+      <button type="button" id="fg-btn-apply-id" class="btn btn-sm" disabled data-i18n="inspect.btn_apply_id">Apply Extracted ID to Step 01</button>
+    </div>
+
+    <div class="progress-track" id="fg-ocr-progress-wrap" hidden>
+      <div class="progress-fill" id="fg-ocr-progress-bar"></div>
+    </div>
+
+    <div id="fg-ocr-status" class="instrument-status" data-i18n="inspect.ocr_ready">
+      Local English (eng) and Hindi (hin) OCR packs ready offline.
+    </div>
+
+    <div id="fg-ocr-detected-wrap" class="instrument-status instrument-status--signal" hidden>
+      <strong data-i18n="inspect.ocr_detected_id">Detected Component ID:</strong>
+      <span id="fg-ocr-detected-id" class="tag-code" style="margin-left:6px;"></span>
+    </div>
+
+    <div class="field-group" style="margin-bottom:0;">
+      <label class="field-label" for="fg-ocr-text" data-i18n="inspect.ocr_text_label">Extracted Nameplate Text (Editable)</label>
+      <textarea id="fg-ocr-text" class="textarea mono" rows="3"
+                data-i18n-placeholder="inspect.ocr_text_placeholder"
+                placeholder="Run OCR on the captured photograph or enter nameplate markings manually..."></textarea>
+    </div>
+  </section>
+
+  <!-- 04 — Voice Observations -->
+  <section class="step-block">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.04.code">04</span>
+      <h2 class="step-title" data-i18n="step.04.title">Voice Observations</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.04.desc">
+      Record technician audio offline with MediaRecorder (saved in IndexedDB). Original language text and audio are never overwritten.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label" for="fg-obs-lang" data-i18n="inspect.obs_lang_label">Observation Spoken / Written Language</label>
+      <select id="fg-obs-lang" class="select"></select>
+    </div>
+
+    <div class="audio-strip">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="fg-audio-timer" class="audio-timer">00:00</span>
+        <span class="badge badge--active" data-i18n="inspect.audio_badge_offline">OFFLINE RECORDER</span>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="fg-btn-rec-start" class="btn btn-primary" data-i18n="inspect.btn_rec_start">Record Audio (Offline)</button>
+        <button type="button" id="fg-btn-rec-stop" class="btn btn-dark" disabled data-i18n="inspect.btn_rec_stop">Stop Recording</button>
+        <button type="button" id="fg-btn-rec-clear" class="btn btn-sm btn-ghost" disabled data-i18n="inspect.btn_rec_clear">Discard Audio</button>
+        <button type="button" id="fg-btn-asr-local" class="btn btn-sm" disabled data-i18n="inspect.btn_asr_local">Transcribe (Local ASR)</button>
+        <button type="button" id="fg-btn-speech-opt" class="btn btn-sm btn-ghost" data-i18n="inspect.btn_speech_optional">Optional Browser Dictation</button>
+      </div>
+
+      <div id="fg-obs-provenance-row" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span id="fg-prov-audio" class="badge badge--muted" data-i18n="inspect.prov_audio_none">Audio: None</span>
+        <span id="fg-prov-transcript" class="badge badge--muted" data-i18n="inspect.prov_transcript_manual">Transcript: Manual Entry</span>
+        <span id="fg-prov-translate" class="badge badge--muted" data-i18n="inspect.prov_translate_orig">Translation: Original Only</span>
+      </div>
+
+      <audio id="fg-audio-player" controls hidden></audio>
+      <div id="fg-audio-status" class="muted" style="font-size:0.8rem;" data-i18n="inspect.audio_idle">
+        No audio recorded. MediaRecorder works completely offline for all 22 languages.
+      </div>
+    </div>
+
+    <div class="instrument-status" style="font-size:0.78rem;" data-i18n="inspect.speech_notice">
+      Local IndicConformer ASR add-on is not installed yet. Audio is always saved offline; type or edit transcription below, or use optional browser dictation where supported.
+    </div>
+
+    <div class="field-group" style="margin-bottom:0;">
+      <label class="field-label" for="fg-manual-notes" data-i18n="inspect.notes_label">
+        Technician Observation (Original Language — Preserved Immutable)
+      </label>
+      <textarea id="fg-manual-notes" class="textarea" rows="4"
+                data-i18n-placeholder="inspect.notes_placeholder"
+                placeholder="Enter or edit your field observation in your preferred language..."></textarea>
+    </div>
+  </section>
+
+  <!-- 05 — AI-Assisted Visual Analysis -->
+  <section class="step-block">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.05.code">05</span>
+      <h2 class="step-title" data-i18n="step.05.title">AI-Assisted Visual Analysis</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.05.desc">
+      Strictly separated provenance: baseline visual indicators are never presented as confirmed defect detection.
+    </p>
+
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button type="button" id="fg-btn-run-cv" class="btn btn-dark" data-i18n="inspect.btn_run_cv">Run OpenCV Visual Analysis</button>
+    </div>
+
+    <div id="fg-cv-status" class="instrument-status" hidden></div>
+
+    <div class="ai-tier-stack">
+      <div class="ai-tier-box ai-tier-box--cv">
+        <div class="ai-tier-title" data-i18n="inspect.ai_cv_title">1. OpenCV Baseline Visual Indicators</div>
+        <div id="fg-cv-results">
+          <p class="ai-tier-body" data-i18n="inspect.ai_cv_body">
+            Run baseline image analysis to inspect focus, illumination, colour-shift regions, and high-contrast edges. Indicators require technician verification.
+          </p>
+        </div>
+      </div>
+
+      <div class="ai-tier-box ai-tier-box--model">
+        <div class="ai-tier-title" data-i18n="inspect.ai_model_title">2. Local ONNX ML Model Predictions</div>
+        <div id="fg-model-results">
+          <p class="ai-tier-body" data-i18n="inspect.ai_model_body">
+            No local ONNX defect model installed in models/. FIELDGENIUS will never fabricate model confidence scores.
+          </p>
+        </div>
+      </div>
+
+      <div class="ai-tier-box ai-tier-box--gemini">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div class="ai-tier-title" style="margin:0;" data-i18n="inspect.ai_gemini_title">3. Gemini Vision Observations (Optional Online)</div>
+          <button type="button" id="fg-btn-run-gemini" class="btn btn-sm btn-ghost" data-i18n="gemini.btn_run">Run Optional Gemini Vision (Online)</button>
+        </div>
+        <div id="fg-gemini-results">
+          <p class="ai-tier-body" data-i18n="inspect.ai_gemini_body">
+            Optional online enhancement. Never required for offline inspections or saving records.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 — Historical Knowledge Match -->
+  <section class="step-block">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.06.code">06</span>
+      <h2 class="step-title" data-i18n="step.06.title">Historical Knowledge Match</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.06.desc">
+      Retrieves previous local inspections and seeded maintenance playbooks for the identified Component ID.
+    </p>
+
+    <div id="fg-knowledge-match">
+      <div class="instrument-status" data-i18n="inspect.match_empty">
+        Enter or scan a Component ID in Step 01 to view prior inspections and relevant playbooks.
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 — Technician Review & Local Save -->
+  <section class="step-block step-block--highlight step-block--full">
+    <div class="step-head">
+      <span class="step-num" data-i18n="step.07.code">07</span>
+      <h2 class="step-title" data-i18n="step.07.title">Technician Review &amp; Local Save</h2>
+    </div>
+    <p class="step-desc" data-i18n="step.07.desc">
+      The technician always makes the final engineering decision. Records are saved to IndexedDB first and queued safely for sync.
+    </p>
+
+    <div class="workstation-grid" style="gap:14px;">
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-decision" data-i18n="inspect.decision_label">Technician Assessment</label>
+        <select id="fg-decision" class="select">
+          <option value="normal" data-i18n="inspect.decision_normal">Normal — Operating Within Spec</option>
+          <option value="monitor" data-i18n="inspect.decision_monitor" selected>Monitor — Track on Next Inspection</option>
+          <option value="action_required" data-i18n="inspect.decision_action">Action Required — Schedule Maintenance</option>
+          <option value="critical" data-i18n="inspect.decision_critical">Critical — Immediate Intervention / Isolation</option>
+        </select>
+      </div>
+
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-corrective-action" data-i18n="inspect.action_label">Corrective Action / Next Step</label>
+        <input id="fg-corrective-action" type="text" class="input"
+               data-i18n-placeholder="inspect.action_placeholder"
+               placeholder="Document planned maintenance action, safety LOTO note, or follow-up check...">
+      </div>
+    </div>
+
+    <div id="fg-save-feedback" class="instrument-status" style="margin-top:14px;" hidden></div>
+
+    <div class="btn-row" style="margin-top:16px;">
+      <button type="submit" id="fg-btn-save" class="btn btn-primary" data-i18n="inspect.btn_save_local">
+        Save Inspection Record
+      </button>
+      <button type="button" id="fg-btn-save-pdf" class="btn btn-dark" disabled data-i18n="pdf.download_offline">
+        PDF Report (Offline)
+      </button>
+      <a href="{{ url_for('pages.history_page') }}" class="btn" data-i18n="nav.history">History</a>
+      <a href="{{ url_for('pages.knowledge_page') }}" class="btn btn-ghost" data-i18n="nav.knowledge">Knowledge Memory</a>
+    </div>
+  </section>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='vendor/tesseract/tesseract.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/compare.js', v=asset_version) }}" defer></script>
+<script src="{{ url_for('static', filename='js/camera.js', v=asset_version) }}" defer></script>
+<script src="{{ url_for('static', filename='js/audio_recorder.js', v=asset_version) }}" defer></script>
+<script src="{{ url_for('static', filename='js/ocr.js', v=asset_version) }}" defer></script>
+<script src="{{ url_for('static', filename='js/inspect.js', v=asset_version) }}" defer></script>
+{% endblock %}

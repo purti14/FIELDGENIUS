@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Industrial Knowledge Memory | FIELDGENIUS{% endblock %}
+
+{% block content %}
+<div class="workstation-header">
+  <p class="eyebrow" data-i18n="memory.eyebrow">COMPONENT INTELLIGENCE // HISTORICAL TIMELINE</p>
+  <h1 class="page-title" data-i18n="memory.title">Industrial Knowledge Memory</h1>
+  <p class="lead-copy" data-i18n="memory.subtitle">
+    Connect every photograph, voice observation, and technician decision across a component's service life.
+  </p>
+</div>
+
+<section class="memory-selector-bar">
+  <div class="field-group" style="flex:1;min-width:240px;margin-bottom:0;">
+    <label class="field-label" for="fg-memory-asset-select" data-i18n="memory.select_component">Select Component Timeline</label>
+    <select id="fg-memory-asset-select" class="select">
+      {% for asset in assets %}
+      <option value="{{ asset.asset_tag }}">{{ asset.asset_tag }} — {{ asset.name }} ({{ asset.category }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <a id="fg-memory-inspect-link" href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary" data-i18n="dash.cta_new_inspection">
+    New Inspection
+  </a>
+</section>
+
+<!-- Side-by-Side Previous vs. Current Image Comparison -->
+<section class="compare-board">
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="memory.compare_title">Previous vs. Current Photograph Comparison</h2>
+    <span id="fg-compare-component-tag" class="tag-code">PUMP-A104</span>
+  </div>
+  <div id="fg-compare-container">
+    <div class="instrument-status" data-i18n="memory.compare_empty">
+      Record at least two inspections for this component to unlock side-by-side historical photograph comparison.
+    </div>
+  </div>
+</section>
+
+<!-- Signature Chronological Component Timeline -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="memory.timeline_title">Chronological Inspection Timeline</h2>
+    <span id="fg-timeline-count" class="section-meta">0 RECORDS</span>
+  </div>
+
+  <div id="fg-timeline-container">
+    <div class="journal-panel" style="margin-bottom:24px;">
+      <p class="muted" style="margin:0;" data-i18n="memory.timeline_empty">
+        No inspections recorded yet for this component. Seeded maintenance playbooks are shown below.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Engineering Playbooks (SQLite FTS5 + IndexedDB Offline Mirror) -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="memory.playbooks_title">Engineering Playbooks &amp; Known Failure Modes</h2>
+    <span id="fg-playbook-count" class="section-meta">{{ entries|length }} PLAYBOOKS</span>
+  </div>
+
+  <div class="logbook-toolbar" style="margin-bottom:14px;">
+    <input id="fg-playbook-search" type="search" class="input" style="max-width:400px;"
+           data-i18n-placeholder="memory.search_playbooks_placeholder"
+           placeholder="Search playbooks (e.g. rust, leak, crack, valve)...">
+    <button type="button" id="fg-btn-toggle-playbook-form" class="btn btn-sm" data-i18n="memory.btn_contribute_playbook">+ Contribute Playbook</button>
+  </div>
+
+  <form id="fg-playbook-form" class="journal-panel" hidden style="margin-bottom:16px;">
+    <div class="section-header">
+      <h3 class="step-title" data-i18n="memory.pb_form_title">Add Field Playbook to Industrial Knowledge Memory</h3>
+    </div>
+    <div class="workstation-grid" style="gap:12px;">
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-pb-title" data-i18n="memory.pb_label_title">Playbook Title</label>
+        <input id="fg-pb-title" class="input" required data-i18n-placeholder="memory.pb_placeholder_title" placeholder="e.g. Mechanical Seal Weeping on Pump Flange">
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-pb-tag" data-i18n="memory.pb_label_tag">Component ID (Optional)</label>
+        <input id="fg-pb-tag" class="input mono" data-i18n-placeholder="memory.pb_placeholder_tag" placeholder="e.g. PUMP-A104">
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-pb-cause" data-i18n="memory.pb_label_cause">Probable Cause</label>
+        <input id="fg-pb-cause" class="input" required data-i18n-placeholder="memory.pb_placeholder_cause" placeholder="Root cause observed in the field">
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="fg-pb-action" data-i18n="memory.pb_label_action">Recommended Corrective Action</label>
+        <input id="fg-pb-action" class="input" required data-i18n-placeholder="memory.pb_placeholder_action" placeholder="Verified maintenance action">
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button type="submit" class="btn btn-primary btn-sm" data-i18n="memory.pb_btn_save">Save Playbook</button>
+      <button type="button" id="fg-btn-cancel-playbook" class="btn btn-ghost btn-sm" data-i18n="memory.pb_btn_cancel">Cancel</button>
+    </div>
+  </form>
+
+  <div id="fg-playbooks-grid" class="playbook-grid">
+    {% for entry in entries %}
+    <article class="playbook-card" data-asset-tag="{{ entry.asset_tag }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <span class="tag-code">{{ entry.asset_tag or entry.asset_category }}</span>
+        <span class="section-meta">{{ entry.asset_category }}</span>
+      </div>
+      <h3 class="step-title" style="margin-bottom:8px;">{{ entry.title }}</h3>
+      <p style="margin:0 0 6px;font-size:0.86rem;"><strong data-i18n="memory.probable_cause">Probable Cause</strong>: {{ entry.probable_cause }}</p>
+      <p style="margin:0;font-size:0.86rem;"><strong data-i18n="memory.recommended_action">Recommended Action</strong>: {{ entry.recommended_action }}</p>
+      {% if entry.safety_precautions %}
+      <div class="safety-callout">
+        <strong data-i18n="memory.safety_precaution">Safety Precaution</strong>: {{ entry.safety_precautions }}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/compare.js', v=asset_version) }}" defer></script>
+<script src="{{ url_for('static', filename='js/knowledge.js', v=asset_version) }}" defer></script>
+{% endblock %}

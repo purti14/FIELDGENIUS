@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}History Logbook | FIELDGENIUS{% endblock %}
+
+{% block content %}
+<div class="workstation-header">
+  <p class="eyebrow" data-i18n="history.eyebrow">MAINTENANCE LOGBOOK // COMPONENT REGISTER</p>
+  <h1 class="page-title" data-i18n="history.title">Inspection History Logbook</h1>
+  <p class="lead-copy" data-i18n="history.subtitle">
+    Chronological register of component inspections with photographs, technician observations, visual indicators, and decisions.
+  </p>
+</div>
+
+<div class="logbook-toolbar">
+  <input id="fg-history-search" type="search" class="input" style="max-width:400px;"
+         data-i18n-placeholder="history.filter_placeholder"
+         placeholder="Filter by Component ID, observation, or status...">
+  <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary" data-i18n="dash.cta_new_inspection">New Inspection</a>
+</div>
+
+<section id="fg-history-list" aria-live="polite">
+  <div class="journal-panel">
+    <div class="welcome-empty">
+      <div class="welcome-empty-eyebrow" data-i18n="dash.welcome_eyebrow">READY FOR FIRST FIELD LOG</div>
+      <h3 class="welcome-empty-title" data-i18n="history.welcome_title">Your maintenance logbook is ready</h3>
+      <p class="lead-copy" style="font-size:0.88rem;margin-bottom:14px;" data-i18n="history.empty">
+        No inspections have been recorded yet. Start your first component inspection to capture photographs, observations, and visual comparisons.
+      </p>
+      <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary btn-sm" data-i18n="dash.cta_first_inspection">
+        Begin First Inspection
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/history.js', v=asset_version) }}" defer></script>
+{% endblock %}

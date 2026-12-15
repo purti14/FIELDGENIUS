@@ -1,0 +1,62 @@
+# Python & Virtual Environments
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Environment Secrets & Local Dev Certificates
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Local Databases & Private Runtime Data
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Generated Inspection Media & PDF Reports
+instance/uploads/
+instance/reports/
+uploads/
+reports/
+*.pdf
+*.webm
+*.ogg
+*.wav
+*.m4a
+
+# Large ML / ASR Model Weights (keep models/README.md tracked)
+models/*
+!models/README.md
+*.onnx
+*.onnx.data
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+*.tflite
+*.pb
+*.h5
+*.mlmodel
+
+# Logs, OS & Editor Artifacts
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

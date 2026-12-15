@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#252824">
+  <title>{% block title %}FIELDGENIUS — Industrial Inspection Intelligence{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=asset_version) }}">
+  <meta name="fg-asset-version" content="{{ asset_version }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="fg-layout">
+    <!-- Desktop Engineering Navigation Rail -->
+    <aside class="fg-sidebar" aria-label="Workstation Navigation">
+      <a href="{{ url_for('pages.dashboard') }}" class="fg-sidebar-brand" aria-label="FIELDGENIUS Home">
+        <div class="fg-brand-lockup">
+          <svg class="fg-brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="18,6 46,6 58,18 58,46 46,58 18,58 6,46 6,18" fill="none" stroke="#F3F1E9" stroke-width="2.4"/>
+            <line x1="32" y1="2" x2="32" y2="11" stroke="#777D62" stroke-width="2"/>
+            <line x1="32" y1="53" x2="32" y2="62" stroke="#777D62" stroke-width="2"/>
+            <line x1="2" y1="32" x2="11" y2="32" stroke="#777D62" stroke-width="2"/>
+            <line x1="53" y1="32" x2="62" y2="32" stroke="#777D62" stroke-width="2"/>
+            <path d="M22,18 L18,18 L18,24 M42,18 L46,18 L46,24 M22,46 L18,46 L18,40 M42,46 L46,46 L46,40" fill="none" stroke="#F3F1E9" stroke-width="2.1" stroke-linecap="square"/>
+            <line x1="16" y1="32" x2="48" y2="32" stroke="#777D62" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+            <circle cx="18" cy="32" r="2.2" fill="#F3F1E9"/>
+            <circle cx="46" cy="32" r="2.2" fill="#E87532"/>
+            <circle cx="32" cy="32" r="9.5" fill="none" stroke="#F3F1E9" stroke-width="2.2"/>
+            <circle cx="32" cy="32" r="4" fill="#E87532"/>
+          </svg>
+          <div class="fg-brand-wordmark-group">
+            <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>
+            <span class="fg-brand-datum">
+              <span class="fg-brand-sub" data-i18n="brand.tagline">Industrial Inspection Intelligence</span>
+            </span>
+          </div>
+        </div>
+      </a>
+
+      <nav class="fg-sidebar-nav">
+        <a href="{{ url_for('pages.dashboard') }}" class="{% if active_tab == 'dashboard' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3v-10.5Z"/></svg>
+          <span data-i18n="nav.dashboard">Dashboard</span>
+        </a>
+        <a href="{{ url_for('pages.inspect_page') }}" class="{% if active_tab == 'inspect' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v13H4V7Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+          <span data-i18n="nav.inspect">Inspect</span>
+        </a>
+        <a href="{{ url_for('pages.history_page') }}" class="{% if active_tab == 'history' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span data-i18n="nav.history">History</span>
+        </a>
+        <a href="{{ url_for('pages.knowledge_page') }}" class="{% if active_tab == 'knowledge' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M11 6h9M11 12h9M11 18h7"/></svg>
+          <span data-i18n="nav.knowledge">Knowledge Memory</span>
+        </a>
+      </nav>
+
+      <div class="fg-sidebar-footer">
+        <button type="button" class="btn btn-sm" data-open-lang-modal data-i18n="nav.languages">Language Packs</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="fg-main-column">
+      <header class="fg-topbar">
+        <a href="{{ url_for('pages.dashboard') }}" class="fg-topbar-brand fg-brand-lockup" aria-label="FIELDGENIUS Home">
+          <svg class="fg-brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
+            <polygon points="18,6 46,6 58,18 58,46 46,58 18,58 6,46 6,18" fill="#FFFFFF" stroke="#252824" stroke-width="2.6"/>
+            <line x1="32" y1="2" x2="32" y2="11" stroke="#777D62" stroke-width="2.2"/>
+            <line x1="32" y1="53" x2="32" y2="62" stroke="#777D62" stroke-width="2.2"/>
+            <line x1="2" y1="32" x2="11" y2="32" stroke="#777D62" stroke-width="2.2"/>
+            <line x1="53" y1="32" x2="62" y2="32" stroke="#777D62" stroke-width="2.2"/>
+            <path d="M22,18 L18,18 L18,24 M42,18 L46,18 L46,24 M22,46 L18,46 L18,40 M42,46 L46,46 L46,40" fill="none" stroke="#252824" stroke-width="2.2" stroke-linecap="square"/>
+            <line x1="16" y1="32" x2="48" y2="32" stroke="#777D62" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>
+            <circle cx="18" cy="32" r="2.2" fill="#252824"/>
+            <circle cx="46" cy="32" r="2.2" fill="#E87532"/>
+            <circle cx="32" cy="32" r="9.5" fill="none" stroke="#252824" stroke-width="2.3"/>
+            <circle cx="32" cy="32" r="4" fill="#E87532"/>
+          </svg>
+          <div class="fg-brand-wordmark-group">
+            <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>
+            <span class="fg-brand-datum">
+              <span class="fg-brand-sub" data-i18n="brand.tagline">Industrial Inspection Intelligence</span>
+            </span>
+          </div>
+        </a>
+
+        <div class="fg-topbar-controls">
+          <span id="fg-status-pill" class="fg-status-pill fg-status-pill--offline" role="status" aria-live="polite" hidden>
+            <span class="fg-status-dot" aria-hidden="true"></span>
+            <span id="fg-status-text" data-i18n="status.offline_short">Offline</span>
+          </span>
+
+          <button type="button" id="fg-sync-badge" class="fg-sync-counter" data-i18n-title="status.pending_sync_title" title="Click to synchronize pending local inspections">
+            <span id="fg-pending-count">0</span>
+            <span data-i18n="status.pending_sync">Pending Sync</span>
+          </button>
+
+          <div class="fg-lang-control">
+            <label for="fg-lang-select" style="position:absolute;width:1px;height:1px;overflow:hidden;" data-i18n="lang.selector_label">Interface Language</label>
+            <select id="fg-lang-select" class="fg-lang-select" aria-label="Select Language"></select>
+            <button type="button" class="fg-lang-btn" data-open-lang-modal data-i18n="nav.languages_short" data-i18n-title="nav.languages" title="Language Packs">Packs</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fg-lang-fallback-banner" class="fg-fallback-strip" hidden data-i18n="lang.fallback_notice">
+        UI dictionary for this language is planned; displaying English labels while preserving your selected observation language.
+      </div>
+
+      <!-- Tablet Horizontal Navigation -->
+      <nav class="fg-tablet-nav" aria-label="Tablet Navigation">
+        <a href="{{ url_for('pages.dashboard') }}" class="{% if active_tab == 'dashboard' %}active{% endif %}" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="{{ url_for('pages.inspect_page') }}" class="{% if active_tab == 'inspect' %}active{% endif %}" data-i18n="nav.inspect">Inspect</a>
+        <a href="{{ url_for('pages.history_page') }}" class="{% if active_tab == 'history' %}active{% endif %}" data-i18n="nav.history">History</a>
+        <a href="{{ url_for('pages.knowledge_page') }}" class="{% if active_tab == 'knowledge' %}active{% endif %}" data-i18n="nav.knowledge">Knowledge Memory</a>
+      </nav>
+
+      <main class="fg-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="fg-bottom-nav" aria-label="Mobile Navigation">
+    <a href="{{ url_for('pages.dashboard') }}" class="{% if active_tab == 'dashboard' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3v-10.5Z"/></svg>
+      <span data-i18n="nav.dashboard">Dashboard</span>
+    </a>
+    <a href="{{ url_for('pages.inspect_page') }}" class="{% if active_tab == 'inspect' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v13H4V7Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      <span data-i18n="nav.inspect">Inspect</span>
+    </a>
+    <a href="{{ url_for('pages.history_page') }}" class="{% if active_tab == 'history' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      <span data-i18n="nav.history">History</span>
+    </a>
+    <a href="{{ url_for('pages.knowledge_page') }}" class="{% if active_tab == 'knowledge' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M11 6h9M11 12h9M11 18h7"/></svg>
+      <span data-i18n="nav.knowledge_short">Memory</span>
+    </a>
+  </nav>
+
+  <!-- 22 Scheduled Indian Languages + English Registry & Pack Manager Modal -->
+  <div id="fg-lang-modal" class="fg-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="fg-lang-modal-title">
+    <div class="fg-modal">
+      <div class="fg-modal-header">
+        <div>
+          <h2 id="fg-lang-modal-title" class="section-title" data-i18n="lang.modal_title">Language Packs (22 Scheduled Indian Languages + English)</h2>
+          <p class="lead-copy" style="font-size:0.82rem;margin-top:4px;" data-i18n="lang.modal_subtitle">
+            Review interface translation, offline OCR pack cache status, and speech recognition options per language. Download additional OCR packs when connected.
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close-lang-modal data-i18n="lang.close">Close</button>
+      </div>
+      <div class="fg-modal-body">
+        <div id="fg-lang-pack-feedback" class="instrument-status" hidden style="margin-bottom:12px;"></div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-i18n="lang.col_language">Language</th>
+              <th data-i18n="lang.col_ui">Interface</th>
+              <th data-i18n="lang.col_ocr">OCR Pack</th>
+              <th data-i18n="lang.col_speech">Voice / Speech</th>
+            </tr>
+          </thead>
+          <tbody id="fg-lang-pack-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="fg-toast" class="fg-toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='vendor/jspdf/jspdf.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/storage_idb.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/i18n.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/translations_ui.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pdf_local.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/sync.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/network.js', v=asset_version) }}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

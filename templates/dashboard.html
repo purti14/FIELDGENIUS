@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | FIELDGENIUS{% endblock %}
+
+{% block content %}
+<section class="dash-hero dash-hero--clean">
+  <div>
+    <p class="eyebrow" data-i18n="dash.eyebrow">FIELD JOURNAL // UNIT OPERATIONS</p>
+    <h1 class="editorial-title" data-i18n="dash.hero_title">
+      Every component has a history. Now, so does every inspection.
+    </h1>
+    <p class="lead-copy" data-i18n="dash.hero_desc">
+      Capture component imagery, record voice observations in local languages,
+      read equipment nameplates on the shop floor, and connect every decision to component history.
+    </p>
+    <div class="dash-hero-actions">
+      <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary" data-i18n="dash.cta_new_inspection">
+        New Inspection
+      </a>
+      <a href="{{ url_for('pages.knowledge_page') }}" class="btn" data-i18n="dash.cta_open_memory">
+        Open Knowledge Memory
+      </a>
+      <button type="button" class="btn btn-ghost" data-open-lang-modal data-i18n="nav.languages">
+        Language Packs
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Structured Editorial Ledger -->
+<section class="dash-ledger" aria-label="Operational Summary">
+  <div class="ledger-cell">
+    <div id="fg-stat-assets" class="ledger-num">{{ counts.assets }}</div>
+    <div class="ledger-label" data-i18n="dash.ledger_assets">Registered Assets</div>
+  </div>
+  <div class="ledger-cell">
+    <div id="fg-stat-completed" class="ledger-num">{{ counts.inspections }}</div>
+    <div class="ledger-label" data-i18n="dash.ledger_completed">Completed Inspections</div>
+  </div>
+  <div class="ledger-cell ledger-cell--emphasis">
+    <div id="fg-stat-pending" class="ledger-num">0</div>
+    <div class="ledger-label" data-i18n="dash.ledger_pending">Pending Synchronisation</div>
+  </div>
+  <div class="ledger-cell">
+    <div class="ledger-num">{{ counts.knowledge }}</div>
+    <div class="ledger-label" data-i18n="dash.ledger_playbooks">Maintenance Playbooks</div>
+  </div>
+</section>
+
+<div class="dash-columns">
+  <!-- Left Editorial Column: Recent Activity -->
+  <div>
+    <section class="journal-panel" style="margin-bottom:22px;">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="dash.recent_title">Recent Inspection Activity</h2>
+        <a href="{{ url_for('pages.history_page') }}" class="section-meta" data-i18n="nav.history">History &rarr;</a>
+      </div>
+      <div id="fg-recent-activity">
+        <div class="welcome-empty">
+          <div class="welcome-empty-eyebrow" data-i18n="dash.welcome_eyebrow">READY FOR FIRST FIELD LOG</div>
+          <h3 class="welcome-empty-title" data-i18n="dash.welcome_title">Begin your plant's inspection memory</h3>
+          <p class="lead-copy" style="font-size:0.88rem;margin-bottom:14px;" data-i18n="dash.recent_empty">
+            No inspections have been logged yet. Photograph an asset, capture nameplate markings or voice notes, and FIELDGENIUS will automatically link future inspections to its history.
+          </p>
+          <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary btn-sm" data-i18n="dash.cta_first_inspection">
+            Begin First Inspection
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="journal-panel">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="dash.assets_title">Registered Plant Equipment</h2>
+        <span class="section-meta">{{ assets|length }} <span data-i18n="dash.units_suffix">UNITS</span></span>
+      </div>
+      <div>
+        {% for asset in assets %}
+        <div class="asset-ledger-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">
+              <span class="tag-code">{{ asset.asset_tag }}</span>
+              <strong>{{ asset.name }}</strong>
+            </div>
+            <div class="muted" style="font-size:0.8rem;">{{ asset.category }} &middot; {{ asset.location }}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="{{ url_for('pages.inspect_page') }}?asset={{ asset.asset_tag }}" class="btn btn-sm" data-i18n="dash.btn_inspect_unit">Inspect</a>
+            <a href="{{ url_for('pages.knowledge_page') }}?asset={{ asset.asset_tag }}" class="btn btn-sm btn-ghost" data-i18n="dash.btn_timeline">Timeline</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column: Clean Field Inspection Workflow & Connectivity Summary -->
+  <aside class="journal-panel">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="dash.workflow_title">Inspection Field Guide</h2>
+      <span id="fg-connection-label" class="section-meta" data-i18n="status.ready_short">Online</span>
+    </div>
+
+    <div class="capability-strip">
+      <div class="capability-line">
+        <div>
+          <div class="capability-line-title" data-i18n="dash.guide_1_title">01. Capture &amp; Identify</div>
+          <div class="capability-line-sub" data-i18n="dash.guide_1_desc">Photograph equipment and scan nameplates in English or Hindi—even without internet.</div>
+        </div>
+      </div>
+
+      <div class="capability-line">
+        <div>
+          <div class="capability-line-title" data-i18n="dash.guide_2_title">02. Record Observations</div>
+          <div class="capability-line-sub" data-i18n="dash.guide_2_desc">Record voice notes locally in your preferred language. Original audio and notes are always preserved.</div>
+        </div>
+      </div>
+
+      <div class="capability-line">
+        <div>
+          <div class="capability-line-title" data-i18n="dash.guide_3_title">03. Visual Indicators &amp; Comparison</div>
+          <div class="capability-line-sub" data-i18n="dash.guide_3_desc">Review baseline visual indicators alongside previous component photographs to spot changes.</div>
+        </div>
+      </div>
+
+      <div class="capability-line">
+        <div>
+          <div class="capability-line-title" data-i18n="dash.guide_4_title">04. Build Knowledge Memory</div>
+          <div class="capability-line-sub" data-i18n="dash.guide_4_desc">Log technician decisions and corrective actions so the next engineer has full component context.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--grey);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:0.8rem;" data-i18n="dash.lang_packs_hint">Manage regional OCR &amp; speech packs</span>
+      <button type="button" class="btn btn-sm" data-open-lang-modal data-i18n="nav.languages">Language Packs</button>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js', v=asset_version) }}" defer></script>
+{% endblock %}
