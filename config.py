@@ -16,7 +16,7 @@ class Config:
     BASE_DIR = BASE_DIR
     APP_NAME = "FIELDGENIUS"
     APP_VERSION = "1.0.0-mvp"
-    ASSET_VERSION = "20261216v9"
+    ASSET_VERSION = "20261218v11"
     SEND_FILE_MAX_AGE_DEFAULT = 0
 
     SECRET_KEY = os.getenv("SECRET_KEY", "fieldgenius-local-dev-key")

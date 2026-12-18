@@ -2,27 +2,26 @@
 {% block title %}Dashboard | FIELDGENIUS{% endblock %}
 
 {% block content %}
-<section class="dash-hero dash-hero--clean">
-  <div>
-    <p class="eyebrow" data-i18n="dash.eyebrow">FIELD JOURNAL // UNIT OPERATIONS</p>
-    <h1 class="editorial-title" data-i18n="dash.hero_title">
+<section class="dash-hero dash-hero--app">
+  <div class="dash-welcome-copy">
+    <h1 class="dash-welcome-title" data-i18n="dash.hero_title">
       Every component has a history. Now, so does every inspection.
     </h1>
-    <p class="lead-copy" data-i18n="dash.hero_desc">
+    <p class="dash-welcome-desc" data-i18n="dash.hero_desc">
       Capture component imagery, record voice observations in local languages,
       read equipment nameplates on the shop floor, and connect every decision to component history.
     </p>
-    <div class="dash-hero-actions">
-      <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary" data-i18n="dash.cta_new_inspection">
-        New Inspection
-      </a>
-      <a href="{{ url_for('pages.knowledge_page') }}" class="btn" data-i18n="dash.cta_open_memory">
-        Open Knowledge Memory
-      </a>
-      <button type="button" class="btn btn-ghost" data-open-lang-modal data-i18n="nav.languages">
-        Language Packs
-      </button>
-    </div>
+  </div>
+  <div class="dash-hero-actions">
+    <a href="{{ url_for('pages.inspect_page') }}" class="btn btn-primary" data-i18n="dash.cta_new_inspection">
+      New Inspection
+    </a>
+    <a href="{{ url_for('pages.knowledge_page') }}" class="btn" data-i18n="dash.cta_open_memory">
+      Open Knowledge Memory
+    </a>
+    <button type="button" class="btn btn-ghost" data-open-lang-modal data-i18n="nav.languages">
+      Language Packs
+    </button>
   </div>
 </section>
 

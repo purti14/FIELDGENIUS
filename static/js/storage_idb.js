@@ -282,9 +282,10 @@ window.FG_STORAGE = (function () {
   async function cacheBootstrapData(payload) {
     if (!payload) return;
     const db = await open();
-    const tx = db.transaction(["assets_cache", "knowledge_cache"], "readwrite");
+    const tx = db.transaction(["assets_cache", "knowledge_cache", "inspections"], "readwrite");
     const assetStore = tx.objectStore("assets_cache");
     const knowledgeStore = tx.objectStore("knowledge_cache");
+    const inspStore = tx.objectStore("inspections");
 
     (payload.assets || []).forEach((asset) => {
       if (asset && asset.asset_tag) assetStore.put(asset);
@@ -292,6 +293,24 @@ window.FG_STORAGE = (function () {
     (payload.knowledge_entries || []).forEach((entry) => {
       if (entry && entry.id != null) knowledgeStore.put(entry);
     });
+
+    const serverInspections = Array.isArray(payload.inspections) ? payload.inspections : [];
+    for (const srv of serverInspections) {
+      if (!srv || !srv.client_uuid) continue;
+      const existing = await reqToPromise(inspStore.get(srv.client_uuid));
+      // Never overwrite an unsynced local record waiting in sync_queue
+      if (existing && existing.sync_status === "pending_sync") continue;
+      const merged = Object.assign(
+        {
+          image_blob: existing ? existing.image_blob || null : null,
+          image_mime_type: existing ? existing.image_mime_type || "" : "",
+          audio_blob: existing ? existing.audio_blob || null : null,
+        },
+        srv,
+        { sync_status: "synced" }
+      );
+      inspStore.put(merged);
+    }
 
     await txDone(tx);
   }

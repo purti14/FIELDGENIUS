@@ -177,7 +177,12 @@ window.FG_CAMERA = (function () {
   }
 
   function handleFileFallback(file) {
-    if (!file) return;
+    if (!file || !file.size) {
+      if (window.FG_STORAGE) {
+        window.FG_STORAGE.showToast("Selected image file is empty or unreadable.");
+      }
+      return;
+    }
     stopStream();
 
     const img = new Image();
@@ -201,7 +206,9 @@ window.FG_CAMERA = (function () {
     };
     img.onerror = () => {
       URL.revokeObjectURL(tempUrl);
-      showPreview(file);
+      if (window.FG_STORAGE) {
+        window.FG_STORAGE.showToast("Could not decode the selected image file. Please choose a valid JPG, PNG, or WebP photo.");
+      }
     };
     img.src = tempUrl;
   }

@@ -5,7 +5,7 @@
  * - /api/* and /uploads/*: Never serve stale cached API responses.
  */
 
-const CACHE_NAME = "fieldgenius-shell-v9";
+const CACHE_NAME = "fieldgenius-shell-v11";
 
 const APP_SHELL_ASSETS = [
   "/",

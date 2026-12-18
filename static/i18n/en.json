@@ -58,7 +58,6 @@
   "lang.close": "Close",
   "lang.fallback_notice": "UI dictionary for this language is planned; displaying English labels while preserving your recorded observations.",
 
-  "dash.eyebrow": "FIELD JOURNAL // UNIT OPERATIONS",
   "dash.hero_title": "Every component has a history. Now, so does every inspection.",
   "dash.hero_desc": "Capture component imagery, record voice observations in local languages, read equipment nameplates on the shop floor, and connect every decision to component history.",
   "dash.cta_new_inspection": "New Inspection",

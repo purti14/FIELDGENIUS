@@ -165,16 +165,32 @@ def analyze_component_image(
     warm_boxes.sort(key=lambda b: b["area_pct"], reverse=True)
     warm_pct = round((warm_area_px / total_pixels) * 100.0, 2)
 
-    # 4. Indicator B: Local dark contrast / staining patches relative to neighborhood
-    local_bg = cv2.GaussianBlur(norm_gray, (41, 41), 0)
-    dark_diff = cv2.subtract(local_bg, norm_gray)
-    _, dark_mask = cv2.threshold(dark_diff, 34, 255, cv2.THRESH_BINARY)
-    dark_mask = cv2.morphologyEx(dark_mask, cv2.MORPH_OPEN, kernel)
-    dark_contours, _ = cv2.findContours(dark_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    dark_area_px = sum(
-        cv2.contourArea(c) for c in dark_contours if cv2.contourArea(c) >= min_region_area
+    # 4. Indicator B: Local dark contrast / staining patches relative to illumination background
+    # Estimate smooth scene illumination at 1/8 scale so genuine large dark stains are not
+    # hollowed out, then open with a 9x9 ellipse to suppress thin frame borders/text strokes
+    # and measure actual foreground pixel areas (not enclosed hollow contour polygons).
+    bg_small = cv2.resize(
+        raw_gray,
+        (max(16, w // 8), max(16, h // 8)),
+        interpolation=cv2.INTER_AREA,
     )
-    dark_region_count = sum(1 for c in dark_contours if cv2.contourArea(c) >= min_region_area)
+    bg_sigma = max(8.0, min(bg_small.shape[:2]) * 0.25)
+    bg_small = cv2.GaussianBlur(bg_small, (0, 0), sigmaX=bg_sigma)
+    local_bg = cv2.resize(bg_small, (w, h), interpolation=cv2.INTER_LINEAR)
+    dark_diff = cv2.subtract(local_bg, raw_gray)
+    _, dark_mask = cv2.threshold(dark_diff, 34, 255, cv2.THRESH_BINARY)
+    dark_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    dark_mask = cv2.morphologyEx(dark_mask, cv2.MORPH_OPEN, dark_kernel)
+    num_dark_labels, _, dark_stats, _ = cv2.connectedComponentsWithStats(
+        dark_mask, connectivity=8
+    )
+    valid_dark_areas = [
+        float(dark_stats[label, cv2.CC_STAT_AREA])
+        for label in range(1, num_dark_labels)
+        if dark_stats[label, cv2.CC_STAT_AREA] >= min_region_area
+    ]
+    dark_area_px = sum(valid_dark_areas)
+    dark_region_count = len(valid_dark_areas)
     dark_pct = round((dark_area_px / total_pixels) * 100.0, 2)
 
     # 5. Indicator C: High-contrast linear edge density (surface scratches/cracks candidates)
