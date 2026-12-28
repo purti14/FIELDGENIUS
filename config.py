@@ -16,7 +16,7 @@ class Config:
     BASE_DIR = BASE_DIR
     APP_NAME = "FIELDGENIUS"
     APP_VERSION = "1.0.0-mvp"
-    ASSET_VERSION = "20261218v11"
+    ASSET_VERSION = "20261229v12"
     SEND_FILE_MAX_AGE_DEFAULT = 0
 
     SECRET_KEY = os.getenv("SECRET_KEY", "fieldgenius-local-dev-key")
@@ -24,11 +24,25 @@ class Config:
     HOST = os.getenv("FLASK_HOST", "127.0.0.1")
     PORT = int(os.getenv("FLASK_PORT", "5000"))
 
+    # Session cookie security defaults
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.getenv("FORCE_SECURE_COOKIES", "false").lower() in (
+        "1",
+        "true",
+        "yes",
+    )
+
+    # Optional local trusted TLS cert paths (gitignored under instance/certs/)
+    SSL_CERT_FILE = os.getenv("SSL_CERT_FILE", "").strip()
+    SSL_KEY_FILE = os.getenv("SSL_KEY_FILE", "").strip()
+
     # Runtime storage directories (local-only, gitignored)
     INSTANCE_DIR = BASE_DIR / "instance"
     DATABASE_PATH = INSTANCE_DIR / "fieldgenius.db"
     UPLOAD_DIR = INSTANCE_DIR / "uploads"
     REPORT_DIR = INSTANCE_DIR / "reports"
+    CERTS_DIR = INSTANCE_DIR / "certs"
     MODELS_DIR = BASE_DIR / "models"
 
     # Upload limits (25 MB to safely accommodate mobile camera image + audio note)

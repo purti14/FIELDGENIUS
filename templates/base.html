@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#252824">
   <title>{% block title %}FIELDGENIUS — Industrial Inspection Intelligence{% endblock %}</title>
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json', v=asset_version) }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg', v=asset_version) }}">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/icon-192.png', v=asset_version) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=asset_version) }}">
   <meta name="fg-asset-version" content="{{ asset_version }}">
   {% block extra_head %}{% endblock %}
@@ -18,17 +20,12 @@
       <a href="{{ url_for('pages.dashboard') }}" class="fg-sidebar-brand" aria-label="FIELDGENIUS Home">
         <div class="fg-brand-lockup">
           <svg class="fg-brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
-            <polygon points="18,6 46,6 58,18 58,46 46,58 18,58 6,46 6,18" fill="none" stroke="#F3F1E9" stroke-width="2.4"/>
-            <line x1="32" y1="2" x2="32" y2="11" stroke="#777D62" stroke-width="2"/>
-            <line x1="32" y1="53" x2="32" y2="62" stroke="#777D62" stroke-width="2"/>
-            <line x1="2" y1="32" x2="11" y2="32" stroke="#777D62" stroke-width="2"/>
-            <line x1="53" y1="32" x2="62" y2="32" stroke="#777D62" stroke-width="2"/>
-            <path d="M22,18 L18,18 L18,24 M42,18 L46,18 L46,24 M22,46 L18,46 L18,40 M42,46 L46,46 L46,40" fill="none" stroke="#F3F1E9" stroke-width="2.1" stroke-linecap="square"/>
-            <line x1="16" y1="32" x2="48" y2="32" stroke="#777D62" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
-            <circle cx="18" cy="32" r="2.2" fill="#F3F1E9"/>
-            <circle cx="46" cy="32" r="2.2" fill="#E87532"/>
-            <circle cx="32" cy="32" r="9.5" fill="none" stroke="#F3F1E9" stroke-width="2.2"/>
-            <circle cx="32" cy="32" r="4" fill="#E87532"/>
+            <polygon points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" fill="none" stroke="#F3F1E9" stroke-width="4" stroke-linejoin="miter"/>
+            <path d="M44.5,23.5 A14.8,14.8 0 1,0 44.5,40.5" fill="none" stroke="#F3F1E9" stroke-width="3.6" stroke-linecap="square"/>
+            <line x1="37" y1="32" x2="53" y2="32" stroke="#E87532" stroke-width="3.8" stroke-linecap="square"/>
+            <circle cx="32" cy="32" r="5.4" fill="#E87532"/>
+            <line x1="32" y1="6" x2="32" y2="12" stroke="#777D62" stroke-width="2.6"/>
+            <line x1="32" y1="52" x2="32" y2="58" stroke="#777D62" stroke-width="2.6"/>
           </svg>
           <div class="fg-brand-wordmark-group">
             <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>
@@ -68,17 +65,12 @@
       <header class="fg-topbar">
         <a href="{{ url_for('pages.dashboard') }}" class="fg-topbar-brand fg-brand-lockup" aria-label="FIELDGENIUS Home">
           <svg class="fg-brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
-            <polygon points="18,6 46,6 58,18 58,46 46,58 18,58 6,46 6,18" fill="#FFFFFF" stroke="#252824" stroke-width="2.6"/>
-            <line x1="32" y1="2" x2="32" y2="11" stroke="#777D62" stroke-width="2.2"/>
-            <line x1="32" y1="53" x2="32" y2="62" stroke="#777D62" stroke-width="2.2"/>
-            <line x1="2" y1="32" x2="11" y2="32" stroke="#777D62" stroke-width="2.2"/>
-            <line x1="53" y1="32" x2="62" y2="32" stroke="#777D62" stroke-width="2.2"/>
-            <path d="M22,18 L18,18 L18,24 M42,18 L46,18 L46,24 M22,46 L18,46 L18,40 M42,46 L46,46 L46,40" fill="none" stroke="#252824" stroke-width="2.2" stroke-linecap="square"/>
-            <line x1="16" y1="32" x2="48" y2="32" stroke="#777D62" stroke-width="1.6" stroke-dasharray="2.5 2.5"/>
-            <circle cx="18" cy="32" r="2.2" fill="#252824"/>
-            <circle cx="46" cy="32" r="2.2" fill="#E87532"/>
-            <circle cx="32" cy="32" r="9.5" fill="none" stroke="#252824" stroke-width="2.3"/>
-            <circle cx="32" cy="32" r="4" fill="#E87532"/>
+            <polygon points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" fill="#FFFFFF" stroke="#252824" stroke-width="4" stroke-linejoin="miter"/>
+            <path d="M44.5,23.5 A14.8,14.8 0 1,0 44.5,40.5" fill="none" stroke="#252824" stroke-width="3.6" stroke-linecap="square"/>
+            <line x1="37" y1="32" x2="53" y2="32" stroke="#E87532" stroke-width="3.8" stroke-linecap="square"/>
+            <circle cx="32" cy="32" r="5.4" fill="#E87532"/>
+            <line x1="32" y1="6" x2="32" y2="12" stroke="#777D62" stroke-width="2.6"/>
+            <line x1="32" y1="52" x2="32" y2="58" stroke="#777D62" stroke-width="2.6"/>
           </svg>
           <div class="fg-brand-wordmark-group">
             <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>

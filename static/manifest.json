@@ -1,7 +1,7 @@
 {
   "name": "FIELDGENIUS — Industrial Inspection Intelligence",
   "short_name": "FIELDGENIUS",
-  "description": "Offline-first multilingual industrial inspection and Industrial Knowledge Memory instrument.",
+  "description": "Offline-first multilingual industrial inspection and Industrial Knowledge Memory platform.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -12,7 +12,25 @@
       "src": "/static/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

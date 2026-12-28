@@ -71,13 +71,23 @@ def knowledge_page():
     )
 
 
+@pages_bp.get("/favicon.ico")
+def favicon():
+    """Serve the FIELDGENIUS favicon cleanly without 404 noise."""
+    brand_dir = Config.BASE_DIR / "static" / "brand"
+    ico_path = brand_dir / "favicon.ico"
+    if ico_path.exists():
+        return send_from_directory(str(brand_dir), "favicon.ico", mimetype="image/x-icon")
+    return send_from_directory(str(Config.BASE_DIR / "static"), "icon.svg", mimetype="image/svg+xml")
+
+
 @pages_bp.get("/sw.js")
 def service_worker():
     """Serve the Service Worker from root scope so all routes are cached offline."""
     response = make_response(
         send_from_directory(str(Config.BASE_DIR / "static"), "sw.js")
     )
-    response.headers["Content-Type"] = "application/javascript"
-    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Content-Type"] = "application/javascript; charset=utf-8"
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     response.headers["Service-Worker-Allowed"] = "/"
     return response
