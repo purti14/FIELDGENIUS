@@ -178,7 +178,7 @@
 
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3000);
+      const timer = setTimeout(() => controller.abort(), 10000);
       const response = await fetch("/api/health", {
         cache: "no-store",
         signal: controller.signal,
@@ -194,7 +194,9 @@
         serverReachable: true,
         health,
       };
-      hydrateOfflineCache();
+      if (!health.auth_required || health.authenticated) {
+        hydrateOfflineCache();
+      }
     } catch (_err) {
       serverReachable = false;
       renderConnectionUI(true);

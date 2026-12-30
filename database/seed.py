@@ -1,4 +1,4 @@
-"""Seed FIELDGENIUS SQLite database with starter industrial assets and knowledge."""
+"""Seed FIELDGENIUS database (SQLite or PostgreSQL) with starter assets and playbooks."""
 
 from __future__ import annotations
 
@@ -88,50 +88,75 @@ SAMPLE_KNOWLEDGE = [
 ]
 
 
+def seed_workspace_defaults(conn, workspace_id: int | None = None) -> dict[str, int]:
+    """Seed starter assets and maintenance playbooks into a workspace (or global NULL workspace)."""
+    inserted_assets = 0
+    inserted_knowledge = 0
+
+    for asset in SAMPLE_ASSETS:
+        tag = asset[0]
+        if workspace_id is None:
+            exists = conn.execute(
+                "SELECT id FROM assets WHERE workspace_id IS NULL AND UPPER(asset_tag) = ?",
+                (tag,),
+            ).fetchone()
+        else:
+            exists = conn.execute(
+                "SELECT id FROM assets WHERE workspace_id = ? AND UPPER(asset_tag) = ?",
+                (workspace_id, tag),
+            ).fetchone()
+        if exists:
+            continue
+        conn.execute(
+            """
+            INSERT INTO assets
+                (workspace_id, asset_tag, name, category, location, manufacturer, model_number, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (workspace_id, *asset),
+        )
+        inserted_assets += 1
+
+    if workspace_id is None:
+        existing_knowledge = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM knowledge_entries WHERE workspace_id IS NULL"
+        ).fetchone()["cnt"]
+    else:
+        existing_knowledge = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM knowledge_entries WHERE workspace_id = ?",
+            (workspace_id,),
+        ).fetchone()["cnt"]
+
+    if existing_knowledge == 0:
+        for entry in SAMPLE_KNOWLEDGE:
+            conn.execute(
+                """
+                INSERT INTO knowledge_entries
+                    (workspace_id, title, asset_category, asset_tag, symptom_keywords,
+                     probable_cause, recommended_action, safety_precautions, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (workspace_id, *entry),
+            )
+            inserted_knowledge += 1
+
+    return {"inserted_assets": inserted_assets, "inserted_knowledge": inserted_knowledge}
+
+
 def seed_database() -> dict[str, int]:
-    """Initialize database and idempotently insert sample assets and knowledge entries."""
+    """Initialize database and idempotently insert starter assets and knowledge entries."""
     Config.ensure_directories()
     init_db()
 
     conn = connect_db()
-    inserted_assets = 0
-    inserted_knowledge = 0
     try:
-        for asset in SAMPLE_ASSETS:
-            cursor = conn.execute(
-                """
-                INSERT OR IGNORE INTO assets
-                    (asset_tag, name, category, location, manufacturer, model_number, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                asset,
-            )
-            inserted_assets += cursor.rowcount
-
-        existing_knowledge = conn.execute(
-            "SELECT COUNT(*) AS cnt FROM knowledge_entries"
-        ).fetchone()["cnt"]
-        if existing_knowledge == 0:
-            for entry in SAMPLE_KNOWLEDGE:
-                cursor = conn.execute(
-                    """
-                    INSERT INTO knowledge_entries
-                        (title, asset_category, asset_tag, symptom_keywords,
-                         probable_cause, recommended_action, safety_precautions, source)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    entry,
-                )
-                inserted_knowledge += cursor.rowcount
-
+        added = seed_workspace_defaults(conn, workspace_id=None)
         conn.commit()
         totals = {
-            "inserted_assets": inserted_assets,
-            "inserted_knowledge": inserted_knowledge,
+            "inserted_assets": added["inserted_assets"],
+            "inserted_knowledge": added["inserted_knowledge"],
             "total_assets": conn.execute("SELECT COUNT(*) FROM assets").fetchone()[0],
-            "total_knowledge": conn.execute(
-                "SELECT COUNT(*) FROM knowledge_entries"
-            ).fetchone()[0],
+            "total_knowledge": conn.execute("SELECT COUNT(*) FROM knowledge_entries").fetchone()[0],
         }
         return totals
     finally:
@@ -140,7 +165,8 @@ def seed_database() -> dict[str, int]:
 
 if __name__ == "__main__":
     summary = seed_database()
-    print(f"FIELDGENIUS database ready at: {Config.DATABASE_PATH}")
+    target = "PostgreSQL (DATABASE_URL)" if Config.is_postgres() else str(Config.DATABASE_PATH)
+    print(f"FIELDGENIUS database ready at: {target}")
     print(
         f"Assets: {summary['total_assets']} (added {summary['inserted_assets']}) | "
         f"Knowledge entries: {summary['total_knowledge']} (added {summary['inserted_knowledge']})"

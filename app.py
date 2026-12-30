@@ -1,16 +1,17 @@
-"""FIELDGENIUS Flask application entry point."""
+"""FIELDGENIUS Flask application entry point (Local SQLite + Cloud Production)."""
 
 from __future__ import annotations
 
 import argparse
-
 from pathlib import Path
 
 from flask import Flask, jsonify, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from database.db import close_db, init_db
 from routes.asr_api import asr_bp
+from routes.auth_api import auth_bp
 from routes.health_api import health_bp
 from routes.inspection_api import inspection_bp
 from routes.knowledge_api import knowledge_bp
@@ -18,12 +19,19 @@ from routes.language_api import language_bp
 from routes.pages import pages_bp
 from routes.report_api import report_bp
 from routes.sync_api import sync_bp
+from services.auth import auth_required_guard, ensure_csrf_token, load_current_user
 
 
 def create_app() -> Flask:
     """Create and configure the FIELDGENIUS Flask application."""
+    if Config.IS_PRODUCTION and Config.SECRET_KEY == "fieldgenius-local-dev-key-change-me":
+        raise RuntimeError(
+            "Production startup blocked: set a strong random SECRET_KEY environment variable."
+        )
+
     Config.ensure_directories()
-    init_db()
+    if not Config.SKIP_STARTUP_DB_INIT:
+        init_db()
 
     app = Flask(
         __name__,
@@ -32,8 +40,13 @@ def create_app() -> Flask:
     )
     app.config.from_object(Config)
 
-    # Register teardown and blueprints (preserving all Day 1 routes)
+    # Trust reverse-proxy TLS headers (Render / Cloudflare) for secure cookies and URLs
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)  # type: ignore[method-assign]
+
+    # Register teardown, auth/CSRF guard, and blueprints
     app.teardown_appcontext(close_db)
+    app.before_request(auth_required_guard)
+    app.register_blueprint(auth_bp)
     app.register_blueprint(pages_bp)
     app.register_blueprint(health_bp)
     app.register_blueprint(inspection_bp)
@@ -44,8 +57,13 @@ def create_app() -> Flask:
     app.register_blueprint(sync_bp)
 
     @app.context_processor
-    def inject_asset_version():
-        return {"asset_version": Config.ASSET_VERSION}
+    def inject_template_globals():
+        return {
+            "asset_version": Config.ASSET_VERSION,
+            "current_user": load_current_user(),
+            "auth_required": Config.AUTH_REQUIRED,
+            "csrf_token": ensure_csrf_token(),
+        }
 
     @app.after_request
     def add_security_and_cache_headers(response):
@@ -53,8 +71,12 @@ def create_app() -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if Config.IS_PRODUCTION:
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
 
-        if path.startswith("/static/vendor/"):
+        if path.startswith("/static/vendor/") or path.startswith("/static/fonts/"):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif (
             path.startswith("/static/i18n/")
@@ -115,7 +137,7 @@ def _resolve_ssl_context(use_https: bool, cert_arg: str, key_arg: str):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run FIELDGENIUS local Flask server.")
+    parser = argparse.ArgumentParser(description="Run FIELDGENIUS Flask server.")
     parser.add_argument("--host", default=Config.HOST, help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=Config.PORT, help="Bind port (default: 5000)")
     parser.add_argument(

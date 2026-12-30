@@ -31,6 +31,7 @@ from reportlab.platypus import (
 )
 
 from config import Config
+from services.media_storage import read_bytes as read_media_bytes
 
 # FIELDGENIUS editorial palette
 HEX_GRAPHITE = colors.HexColor("#252824")
@@ -87,30 +88,30 @@ def _xml_escape(text: Any) -> str:
     )
 
 
-def _scaled_image(path: Path, max_w_mm: float, max_h_mm: float) -> RLImage | None:
-    if not path or not path.exists():
+def _scaled_image_from_bytes(
+    raw_bytes: bytes | None, max_w_mm: float, max_h_mm: float
+) -> RLImage | None:
+    if not raw_bytes:
         return None
     try:
-        with PILImage.open(path) as im:
+        with PILImage.open(BytesIO(raw_bytes)) as im:
             iw, ih = im.size
+            fmt = (im.format or "").upper()
+            if fmt not in ("JPEG", "PNG") or im.mode not in ("RGB", "L"):
+                rgb = im.convert("RGB")
+                out = BytesIO()
+                rgb.save(out, format="JPEG", quality=88)
+                img_stream = BytesIO(out.getvalue())
+            else:
+                img_stream = BytesIO(raw_bytes)
         if iw <= 0 or ih <= 0:
             return None
         max_w = max_w_mm * mm
         max_h = max_h_mm * mm
         scale = min(max_w / iw, max_h / ih)
-        return RLImage(str(path), width=iw * scale, height=ih * scale)
+        return RLImage(img_stream, width=iw * scale, height=ih * scale)
     except Exception:
         return None
-
-
-def _resolve_upload_path(media_url_or_rel: str | None) -> Path | None:
-    if not media_url_or_rel:
-        return None
-    rel = str(media_url_or_rel).replace("/uploads/", "").lstrip("/\\")
-    if not rel:
-        return None
-    candidate = Config.UPLOAD_DIR / rel
-    return candidate if candidate.exists() else None
 
 
 def build_inspection_pdf(
@@ -312,21 +313,21 @@ def build_inspection_pdf(
     story.append(meta_table)
 
     # 3. Captured Photograph & OpenCV Annotated Overlay
-    raw_img_path = _resolve_upload_path(inspection.get("image_url"))
-    ann_img_path = _resolve_upload_path(inspection.get("annotated_image_url"))
-    if raw_img_path or ann_img_path:
+    raw_img_bytes = read_media_bytes(inspection.get("image_url"))
+    ann_img_bytes = read_media_bytes(inspection.get("annotated_image_url"))
+    if raw_img_bytes or ann_img_bytes:
         story.append(Paragraph("01. Captured Imagery & Baseline Visual Overlay", style_section))
         story.append(HRFlowable(width="100%", thickness=1, color=HEX_GRAPHITE, spaceAfter=6))
 
         cells = []
         captions = []
-        if raw_img_path:
-            img_obj = _scaled_image(raw_img_path, 84, 62)
+        if raw_img_bytes:
+            img_obj = _scaled_image_from_bytes(raw_img_bytes, 84, 62)
             if img_obj:
                 cells.append(img_obj)
                 captions.append(Paragraph("<b>Captured Component Photograph</b>", style_meta))
-        if ann_img_path:
-            ann_obj = _scaled_image(ann_img_path, 84, 62)
+        if ann_img_bytes:
+            ann_obj = _scaled_image_from_bytes(ann_img_bytes, 84, 62)
             if ann_obj:
                 cells.append(ann_obj)
                 captions.append(Paragraph("<b>OpenCV Baseline Indicators (Human Review)</b>", style_meta))
@@ -454,10 +455,10 @@ def build_inspection_pdf(
         )
 
     # 6. Historical Comparison (Previous vs. Current)
-    diff_path = _resolve_upload_path(inspection.get("comparison_diff_url"))
-    prev_path = _resolve_upload_path((previous_inspection or {}).get("image_url"))
+    diff_img_bytes = read_media_bytes(inspection.get("comparison_diff_url"))
+    prev_img_bytes = read_media_bytes((previous_inspection or {}).get("image_url"))
     cv_comp = (cv or {}).get("comparison_vs_previous") if isinstance(cv, dict) else None
-    if previous_inspection or diff_path or cv_comp:
+    if previous_inspection or diff_img_bytes or cv_comp:
         story.append(Paragraph("04. Historical Comparison (Previous vs. Current)", style_section))
         story.append(HRFlowable(width="100%", thickness=1, color=HEX_GRAPHITE, spaceAfter=6))
 
@@ -474,18 +475,18 @@ def build_inspection_pdf(
 
         comp_cells = []
         comp_caps = []
-        if prev_path:
-            p_im = _scaled_image(prev_path, 56, 44)
+        if prev_img_bytes:
+            p_im = _scaled_image_from_bytes(prev_img_bytes, 56, 44)
             if p_im:
                 comp_cells.append(p_im)
                 comp_caps.append(Paragraph("<b>Previous Inspection</b>", style_meta))
-        if raw_img_path:
-            c_im = _scaled_image(raw_img_path, 56, 44)
+        if raw_img_bytes:
+            c_im = _scaled_image_from_bytes(raw_img_bytes, 56, 44)
             if c_im:
                 comp_cells.append(c_im)
                 comp_caps.append(Paragraph("<b>Current Inspection</b>", style_meta))
-        if diff_path:
-            d_im = _scaled_image(diff_path, 56, 44)
+        if diff_img_bytes:
+            d_im = _scaled_image_from_bytes(diff_img_bytes, 56, 44)
             if d_im:
                 comp_cells.append(d_im)
                 comp_caps.append(Paragraph("<b>OpenCV Diff Overlay</b>", style_meta))

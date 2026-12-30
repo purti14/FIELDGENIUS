@@ -75,7 +75,28 @@ def download_ocr_pack():
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = resp.read()
         dest.write_bytes(data)
+    except OSError as exc:
+        return (
+            jsonify(
+                {
+                    "status": "ephemeral_or_readonly",
+                    "ocr_code": code,
+                    "error": (
+                        f"Server filesystem is read-only or ephemeral ({exc}); "
+                        "English & Hindi OCR packs are bundled in the image."
+                    ),
+                }
+            ),
+            503,
+        )
     except Exception as exc:
         return jsonify({"error": f"Unable to download OCR pack '{code}' while offline or blocked: {exc}"}), 503
 
-    return jsonify({"status": "downloaded", "ocr_code": code, "size_bytes": len(data)}), 201
+    return jsonify(
+        {
+            "status": "downloaded",
+            "ocr_code": code,
+            "size_bytes": len(data),
+            "ephemeral_notice": Config.IS_PRODUCTION,
+        }
+    ), 201

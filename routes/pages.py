@@ -6,6 +6,7 @@ from flask import Blueprint, make_response, render_template, send_from_directory
 
 from config import Config
 from database.db import get_db
+from services.auth import workspace_filter_sql
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -14,13 +15,19 @@ pages_bp = Blueprint("pages", __name__)
 def dashboard():
     """Render the responsive FIELDGENIUS dashboard."""
     db = get_db()
+    ws_sql, ws_params = workspace_filter_sql()
     assets = db.execute(
-        "SELECT asset_tag, name, category, location FROM assets ORDER BY asset_tag ASC"
+        f"SELECT asset_tag, name, category, location FROM assets WHERE {ws_sql} ORDER BY asset_tag ASC",
+        ws_params,
     ).fetchall()
     counts = {
         "assets": len(assets),
-        "inspections": db.execute("SELECT COUNT(*) FROM inspections").fetchone()[0],
-        "knowledge": db.execute("SELECT COUNT(*) FROM knowledge_entries").fetchone()[0],
+        "inspections": db.execute(
+            f"SELECT COUNT(*) FROM inspections WHERE {ws_sql}", ws_params
+        ).fetchone()[0],
+        "knowledge": db.execute(
+            f"SELECT COUNT(*) FROM knowledge_entries WHERE {ws_sql}", ws_params
+        ).fetchone()[0],
     }
     return render_template(
         "dashboard.html",
@@ -36,8 +43,10 @@ def dashboard():
 def inspect_page():
     """Render the 7-step industrial inspection workstation."""
     db = get_db()
+    ws_sql, ws_params = workspace_filter_sql()
     assets = db.execute(
-        "SELECT asset_tag, name, category FROM assets ORDER BY asset_tag ASC"
+        f"SELECT asset_tag, name, category FROM assets WHERE {ws_sql} ORDER BY asset_tag ASC",
+        ws_params,
     ).fetchall()
     return render_template("inspect.html", active_tab="inspect", assets=assets)
 
@@ -52,16 +61,20 @@ def history_page():
 def knowledge_page():
     """Render the timeline-based Industrial Knowledge Memory view."""
     db = get_db()
+    ws_sql, ws_params = workspace_filter_sql()
     assets = db.execute(
-        "SELECT asset_tag, name, category, location FROM assets ORDER BY asset_tag ASC"
+        f"SELECT asset_tag, name, category, location FROM assets WHERE {ws_sql} ORDER BY asset_tag ASC",
+        ws_params,
     ).fetchall()
     entries = db.execute(
-        """
+        f"""
         SELECT id, title, asset_category, asset_tag, symptom_keywords,
                probable_cause, recommended_action, safety_precautions, source
         FROM knowledge_entries
+        WHERE {ws_sql}
         ORDER BY id DESC
-        """
+        """,
+        ws_params,
     ).fetchall()
     return render_template(
         "knowledge.html",

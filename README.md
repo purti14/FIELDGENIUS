@@ -161,12 +161,22 @@ Android Chrome requires a **trusted secure context** for Camera, Microphone, and
 
 ---
 
+## Cloud Deployment (₹0/month Free-Tier Ready)
+
+FIELDGENIUS supports **dual-mode operation** without breaking local offline-first SQLite usage:
+
+- **Local Mode (Default):** SQLite + FTS5 (`instance/fieldgenius.db`), local media (`instance/uploads/`), zero login friction (`AUTH_REQUIRED=false`).
+- **Cloud Production Mode:** Gunicorn WSGI on **Render Free** (`render.yaml`), **Supabase PostgreSQL** (`database/migrations/pg/`, GIN `tsvector` full-text search), **Cloudflare R2 / S3** persistent media (`services/media_storage.py`), multi-user **Plant Workspaces** with `FG-XXXXXX` invite codes & CSRF protection (`services/auth.py`), and bundled Linux Hindi PDF font (`static/fonts/NotoSansDevanagari-Regular.ttf`).
+
+See [CLOUD_DEPLOYMENT.md](CLOUD_DEPLOYMENT.md) for the complete Render + Supabase + Cloudflare R2 provisioning, data migration, backup, and rollback guide.
+
+---
+
 ## Roadmap
 
-1. **Public HTTPS Cloud Deployment:** Deploy behind Gunicorn/Waitress with managed TLS (enabling zero-friction Android PWA install + Airplane Mode caching), persistent PostgreSQL/SQLite volume, and object storage for inspection media.
-2. **Multi-User Authentication & Plant Workspaces:** Role-based access for technicians, supervisors, and reliability engineers.
-3. **Expanded Regional Indian Language Packs:** Verified UI dictionaries and real-nameplate OCR benchmarks across Marathi, Tamil, Telugu, Gujarati, Bengali, and Kannada.
-4. **Domain-Trained Local ONNX Models:** Optional quantized visual anomaly detectors and local IndicConformer ASR add-on packs for air-gapped plants.
+1. **Live Cloud Provisioning & Public Acceptance Testing:** Connect Render + Supabase IPv4 Supavisor Pooler + Cloudflare R2 (or zero-card Supabase Storage S3) and run the post-deploy checklist in [CLOUD_DEPLOYMENT.md](CLOUD_DEPLOYMENT.md).
+2. **Expanded Regional Indian Language Packs:** Verified UI dictionaries and real-nameplate OCR benchmarks across Marathi, Tamil, Telugu, Gujarati, Bengali, and Kannada.
+3. **Domain-Trained Local ONNX Models:** Optional quantized visual anomaly detectors and local IndicConformer ASR add-on packs for air-gapped plants.
 
 ---
 

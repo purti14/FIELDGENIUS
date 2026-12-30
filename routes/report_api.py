@@ -7,6 +7,7 @@ from io import BytesIO
 from flask import Blueprint, jsonify, send_file
 
 from database.db import get_db
+from services.auth import workspace_filter_sql
 from services.knowledge_engine import serialize_inspection_row
 from services.pdf_generator import build_inspection_pdf
 
@@ -17,11 +18,13 @@ report_bp = Blueprint("report_api", __name__, url_prefix="/api/reports")
 def download_inspection_pdf(client_uuid: str):
     """Generate and stream a structured PDF inspection report for a saved inspection."""
     db = get_db()
+    ws_sql, ws_params = workspace_filter_sql()
     row = db.execute(
-        "SELECT * FROM inspections WHERE client_uuid = ?", (client_uuid,)
+        f"SELECT * FROM inspections WHERE {ws_sql} AND client_uuid = ?",
+        (*ws_params, client_uuid),
     ).fetchone()
     if not row:
-        return jsonify({"error": "Inspection record not found on local server."}), 404
+        return jsonify({"error": "Inspection record not found in active workspace."}), 404
 
     inspection = serialize_inspection_row(row)
 

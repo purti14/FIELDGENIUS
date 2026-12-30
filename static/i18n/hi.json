@@ -330,5 +330,6 @@
   "memory.decision_action_label": "निर्णय / सुधारात्मक कार्रवाई:",
   "memory.probable_cause": "संभावित कारण",
   "memory.recommended_action": "अनुशंसित कार्रवाई",
-  "memory.safety_precaution": "सुरक्षा सावधानी"
+  "memory.safety_precaution": "सुरक्षा सावधानी",
+  "sync.auth_expired": "सत्र समाप्त हो गया है — लंबित रिकॉर्ड सिंक करने के लिए साइन इन करें (ऑफ़लाइन सुरक्षित हैं)।"
 }

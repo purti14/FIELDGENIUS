@@ -1,21 +1,21 @@
 /* FIELDGENIUS Service Worker (Offline-First Navigation & Asset Shell)
- * Version: fieldgenius-shell-v13
+ * Version: fieldgenius-shell-v14
  *
  * Caching Architecture:
  * - Navigation requests (/, /inspect, /history, /knowledge and query variants):
- *   Network-first with automatic cache refresh; deterministic pathname cache
- *   fallback (ignoreSearch: true) so offline reloads & route transitions never fail.
- * - Heavy immutable vendor OCR/PDF binaries (/static/vendor/):
+ *   Network-first with automatic cache refresh; when a cached page already exists,
+ *   a 4.5s timeout prevents Render Free cold starts from blocking offline-capable UI.
+ *   Never caches /login, /register, /logout, or redirected auth pages.
+ * - Heavy immutable vendor OCR/PDF binaries (/static/vendor/) and bundled fonts (/static/fonts/):
  *   Cache-first (ignoreSearch: true) for instant offline Tesseract.js & jsPDF.
- * - Brand icons, SVGs, manifest, and favicon:
- *   Stale-while-revalidate / cache-first fallback.
  * - App shell CSS, JS, and i18n JSON dictionaries:
  *   Network-first with automatic cache update and ignoreSearch cache fallback.
  * - /api/* and /uploads/*:
  *   Never serve stale cached API responses (handled by IndexedDB offline layer).
  */
 
-const CACHE_NAME = "fieldgenius-shell-v13";
+const CACHE_NAME = "fieldgenius-shell-v14";
+const NAV_COLD_START_TIMEOUT_MS = 4500;
 
 const CORE_NAV_ROUTES = [
   "/",
@@ -23,6 +23,8 @@ const CORE_NAV_ROUTES = [
   "/history",
   "/knowledge",
 ];
+
+const AUTH_PATHS = new Set(["/login", "/register", "/logout"]);
 
 const APP_SHELL_ASSETS = [
   ...CORE_NAV_ROUTES,
@@ -65,6 +67,16 @@ const APP_SHELL_ASSETS = [
   "/static/vendor/jspdf/jspdf.umd.min.js",
 ];
 
+function isAuthRedirect(response) {
+  if (!response || !response.redirected || !response.url) return false;
+  try {
+    const finalPath = new URL(response.url).pathname;
+    return AUTH_PATHS.has(finalPath);
+  } catch (_err) {
+    return false;
+  }
+}
+
 async function precacheAll() {
   const cache = await caches.open(CACHE_NAME);
   const failures = [];
@@ -72,10 +84,13 @@ async function precacheAll() {
   await Promise.all(
     APP_SHELL_ASSETS.map(async (assetUrl) => {
       try {
-        const req = new Request(assetUrl, { cache: "reload" });
+        const req = new Request(assetUrl, { cache: "reload", credentials: "same-origin" });
         const resp = await fetch(req);
         if (!resp || !resp.ok) {
           throw new Error(`HTTP ${resp ? resp.status : "network"}`);
+        }
+        if (isAuthRedirect(resp)) {
+          throw new Error("Redirected to login during precache");
         }
         await cache.put(assetUrl, resp);
       } catch (err) {
@@ -126,6 +141,47 @@ async function matchFromCache(request, pathname) {
   );
 }
 
+async function handleNavigationRequest(request, pathname) {
+  const cachedFallback =
+    (await matchFromCache(request, pathname)) ||
+    (await matchFromCache(new Request("/"), "/"));
+
+  const networkPromise = fetch(request).then(async (response) => {
+    if (response && response.status === 200 && !isAuthRedirect(response)) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(pathname, response.clone()).catch(() => {});
+    }
+    return response;
+  });
+
+  // If we already have a cached shell, race against a cold-start timeout so sleeping cloud hosts never hang UX
+  if (cachedFallback) {
+    let timeoutId;
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error("nav_timeout")), NAV_COLD_START_TIMEOUT_MS);
+    });
+    try {
+      const response = await Promise.race([networkPromise, timeoutPromise]);
+      clearTimeout(timeoutId);
+      return response;
+    } catch (_err) {
+      clearTimeout(timeoutId);
+      // Let background network refresh finish silently if it wakes up
+      networkPromise.catch(() => {});
+      return cachedFallback;
+    }
+  }
+
+  try {
+    return await networkPromise;
+  } catch (_err) {
+    return new Response(
+      "<!doctype html><meta charset='utf-8'><title>FIELDGENIUS Offline</title><body style='font-family:sans-serif;background:#F3F1E9;color:#252824;padding:24px;'><h2>FIELDGENIUS — Offline Cache Unavailable</h2><p>Connect once online to cache the application shell for offline use.</p></body>",
+      { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") {
@@ -137,38 +193,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Never cache live API or dynamic upload endpoints (offline data lives in IndexedDB).
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/uploads/")) {
+  // Never cache live API, dynamic media uploads, or authentication routes.
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/uploads/") ||
+    AUTH_PATHS.has(url.pathname)
+  ) {
     return;
   }
 
   // 1. Navigation requests (HTML pages including query routes like /knowledge?asset=COMP-X500)
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(async (response) => {
-          if (response && response.status === 200) {
-            const cache = await caches.open(CACHE_NAME);
-            cache.put(url.pathname, response.clone()).catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached =
-            (await matchFromCache(request, url.pathname)) ||
-            (await matchFromCache(new Request("/"), "/"));
-          if (cached) return cached;
-          return new Response(
-            "<!doctype html><meta charset='utf-8'><title>FIELDGENIUS Offline</title><body style='font-family:sans-serif;background:#F3F1E9;color:#252824;padding:24px;'><h2>FIELDGENIUS — Offline Cache Unavailable</h2><p>Connect once online to cache the application shell for offline use.</p></body>",
-            { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
-          );
-        })
-    );
+    event.respondWith(handleNavigationRequest(request, url.pathname));
     return;
   }
 
-  // 2. Heavy immutable vendor binaries (Tesseract WASM, traineddata.gz, jsPDF): Cache-first.
-  if (url.pathname.startsWith("/static/vendor/")) {
+  // 2. Heavy immutable vendor binaries & bundled fonts: Cache-first.
+  if (url.pathname.startsWith("/static/vendor/") || url.pathname.startsWith("/static/fonts/")) {
     event.respondWith(
       matchFromCache(request, url.pathname).then((cached) => {
         if (cached) return cached;

@@ -42,10 +42,15 @@ window.FG_SYNC = (function () {
 
     let syncedCount = 0;
     let failedCount = 0;
+    let authExpired = false;
 
     try {
       // Quick reachability check before uploading binary blobs
       const ping = await fetch("/api/sync/status", { cache: "no-store" });
+      if (ping.status === 401) {
+        authExpired = true;
+        throw new Error("AUTH_REQUIRED");
+      }
       if (!ping.ok) throw new Error(`Server unavailable (${ping.status})`);
 
       for (const qItem of queueItems) {
@@ -90,6 +95,10 @@ window.FG_SYNC = (function () {
             method: "POST",
             body: formData,
           });
+          if (resp.status === 401) {
+            authExpired = true;
+            break;
+          }
           const data = await resp.json();
 
           if (!resp.ok || data.client_uuid !== record.client_uuid) {
@@ -112,6 +121,18 @@ window.FG_SYNC = (function () {
     } finally {
       syncing = false;
       if (syncBadge) syncBadge.removeAttribute("aria-busy");
+    }
+
+    if (authExpired) {
+      if (!silent) {
+        window.FG_STORAGE.showToast(
+          tr(
+            "sync.auth_expired",
+            "Session expired — sign in to synchronize pending records (saved safely offline)."
+          )
+        );
+      }
+      return { synced: syncedCount, failed: queueItems.length - syncedCount, authRequired: true };
     }
 
     if (syncedCount > 0) {

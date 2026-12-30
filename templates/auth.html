@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#252824">
+  <title>{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %} | FIELDGENIUS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg', v=asset_version) }}">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=asset_version) }}">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("fg_theme") || "light";
+        var resolved = pref === "system"
+          ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : (pref === "dark" ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-pref", pref);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_e) {}
+    })();
+  </script>
+</head>
+<body class="fg-auth-body">
+  <main class="fg-auth-shell">
+    <section class="fg-auth-card">
+      <div class="fg-auth-header">
+        <div class="fg-brand-lockup">
+          <svg class="fg-brand-emblem fg-brand-emblem--adaptive" viewBox="0 0 64 64" aria-hidden="true">
+            <polygon class="fg-emblem-housing" points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" stroke-width="4" stroke-linejoin="miter"/>
+            <path class="fg-emblem-aperture" d="M44.5,23.5 A14.8,14.8 0 1,0 44.5,40.5" fill="none" stroke-width="3.6" stroke-linecap="square"/>
+            <line x1="37" y1="32" x2="53" y2="32" stroke="#E87532" stroke-width="3.8" stroke-linecap="square"/>
+            <circle cx="32" cy="32" r="5.4" fill="#E87532"/>
+            <line class="fg-emblem-tick" x1="32" y1="6" x2="32" y2="12" stroke-width="2.6"/>
+            <line class="fg-emblem-tick" x1="32" y1="52" x2="32" y2="58" stroke-width="2.6"/>
+          </svg>
+          <div class="fg-brand-wordmark-group">
+            <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>
+            <span class="fg-brand-datum">
+              <span class="fg-brand-sub">Industrial Inspection Intelligence</span>
+            </span>
+          </div>
+        </div>
+        <p class="fg-auth-lead">
+          {% if mode == 'register' %}
+            Create an isolated plant workspace or join your maintenance team with an invite code.
+          {% else %}
+            Sign in to access your plant's inspection logbook and Industrial Knowledge Memory.
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="fg-auth-tabs" role="tablist">
+        <a href="{{ url_for('auth.login_page') }}" class="fg-auth-tab {% if mode != 'register' %}active{% endif %}">Sign In</a>
+        <a href="{{ url_for('auth.register_page') }}" class="fg-auth-tab {% if mode == 'register' %}active{% endif %}">Create Account</a>
+      </div>
+
+      {% if error %}
+        <div class="fg-auth-error" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if mode == 'register' %}
+        <form method="post" action="{{ url_for('auth.register_submit') }}" class="fg-auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <label class="fg-field-label" for="reg-name">Full Name</label>
+          <input id="reg-name" name="full_name" type="text" required autocomplete="name" placeholder="e.g. Rajesh Sharma" class="fg-input">
+
+          <label class="fg-field-label" for="reg-email">Work Email</label>
+          <input id="reg-email" name="email" type="email" required autocomplete="email" placeholder="technician@plant.com" class="fg-input">
+
+          <label class="fg-field-label" for="reg-password">Password (minimum 8 characters)</label>
+          <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="fg-input">
+
+          <div class="fg-auth-divider"><span>Plant Workspace Isolation</span></div>
+
+          <label class="fg-field-label" for="reg-ws">New Plant / Factory Name</label>
+          <input id="reg-ws" name="workspace_name" type="text" placeholder="e.g. Pune Pump Bay — Unit 2" class="fg-input">
+
+          <label class="fg-field-label" for="reg-invite">OR Join Existing Workspace (Invite Code)</label>
+          <input id="reg-invite" name="invite_code" type="text" placeholder="Optional — e.g. FG-4K9M2X" class="fg-input" style="text-transform:uppercase;">
+
+          <button type="submit" class="btn btn-primary fg-auth-submit">Create Workspace &amp; Sign In</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('auth.login_submit') }}" class="fg-auth-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ next_url or '/' }}">
+
+          <label class="fg-field-label" for="login-email">Work Email</label>
+          <input id="login-email" name="email" type="email" required autocomplete="email" placeholder="technician@plant.com" class="fg-input">
+
+          <label class="fg-field-label" for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="fg-input">
+
+          <button type="submit" class="btn btn-primary fg-auth-submit">Sign In to Workspace</button>
+        </form>
+      {% endif %}
+
+      <div class="fg-auth-foot">
+        <span>Offline-capable PWA &middot; Persistent 14-day field session</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

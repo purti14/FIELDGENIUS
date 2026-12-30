@@ -8,6 +8,7 @@ from flask import Blueprint, jsonify, request
 
 from database.db import get_db
 from routes.inspection_api import save_inspection
+from services.auth import workspace_filter_sql
 
 sync_bp = Blueprint("sync_api", __name__, url_prefix="/api/sync")
 
@@ -16,9 +17,12 @@ sync_bp = Blueprint("sync_api", __name__, url_prefix="/api/sync")
 def sync_status():
     """Return server sync reachability and synced inspection count."""
     db = get_db()
-    total = db.execute("SELECT COUNT(*) FROM inspections").fetchone()[0]
+    ws_sql, ws_params = workspace_filter_sql()
+    total = db.execute(
+        f"SELECT COUNT(*) FROM inspections WHERE {ws_sql}", ws_params
+    ).fetchone()[0]
     latest = db.execute(
-        "SELECT MAX(synced_at) AS last_synced FROM inspections"
+        f"SELECT MAX(synced_at) AS last_synced FROM inspections WHERE {ws_sql}", ws_params
     ).fetchone()["last_synced"]
     return jsonify(
         {

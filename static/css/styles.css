@@ -1899,4 +1899,174 @@ audio {
   .step-block--full {
     grid-column: 1 / -1;
   }
+
+  .fg-topbar-logout {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Multi-User Workspace Badge & Cloud Authentication Views
+   ========================================================================== */
+
+.fg-workspace-card {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid rgba(243, 241, 233, 0.18);
+  background: rgba(243, 241, 233, 0.05);
+}
+
+.fg-workspace-name {
+  font-weight: 700;
+  color: var(--sidebar-ink);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.fg-workspace-user {
+  color: #B4B8A8;
+  font-size: 0.72rem;
+  margin-top: 2px;
+}
+
+.fg-workspace-invite {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #CFD2C6;
+}
+
+.fg-workspace-invite code {
+  color: var(--orange);
+  font-weight: 700;
+}
+
+.fg-topbar-logout {
+  display: inline-flex;
+  margin: 0;
+}
+
+.fg-auth-body {
+  background: var(--ivory);
+  color: var(--graphite);
+  min-height: 100dvh;
+}
+
+.fg-auth-shell {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.fg-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1.5px solid var(--graphite);
+  border-top: 4px solid var(--orange);
+  padding: 24px;
+}
+
+.fg-auth-header {
+  margin-bottom: 18px;
+}
+
+.fg-auth-lead {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: var(--olive);
+  line-height: 1.45;
+}
+
+.fg-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--grey);
+  margin-bottom: 18px;
+}
+
+.fg-auth-tab {
+  text-align: center;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--olive);
+  background: var(--surface-subtle);
+}
+
+.fg-auth-tab.active {
+  background: var(--graphite);
+  color: var(--ivory);
+}
+
+.fg-auth-error {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--danger);
+  background: rgba(179, 58, 43, 0.1);
+  color: var(--danger);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.fg-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fg-field-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--olive);
+  margin-top: 6px;
+}
+
+.fg-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--grey);
+  background: var(--ivory);
+  color: var(--graphite);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+}
+
+.fg-input:focus {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+
+.fg-auth-divider {
+  margin: 12px 0 4px;
+  border-top: 1px solid var(--grey);
+  padding-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--olive);
+}
+
+.fg-auth-submit {
+  margin-top: 14px;
+  width: 100%;
+  justify-content: center;
+}
+
+.fg-auth-foot {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--grey);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--olive);
+  text-align: center;
 }

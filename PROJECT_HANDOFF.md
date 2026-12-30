@@ -1,12 +1,12 @@
 # FIELDGENIUS — Project Handoff & Final Acceptance Checkpoint
 
-- **Handoff Timestamp:** 2026-12-31 00:30 IST
+- **Handoff Timestamp:** 2026-12-31 01:30 IST
 - **Project Root:** `C:\FIELDGENIUS`
-- **Current Version / Asset Tag:** `1.0.0-mvp` (`ASSET_VERSION = "20261230v13"`, Service Worker cache `fieldgenius-shell-v13`)
-- **Development Checkpoint:** **Final Product Acceptance Testing COMPLETE** — including verified **physical Samsung Galaxy S24 offline & Airplane Mode acceptance testing** via USB `adb reverse` (`http://localhost:5000`), full Light/Dark/System themes, redesigned brand identity, inline optional translations, automated Chrome CDP offline/persistence/sync tests, and backend/security regression verification.
+- **Current Version / Asset Tag:** `1.1.0-cloud` (`ASSET_VERSION = "20261231v14"`, Service Worker cache `fieldgenius-shell-v14`)
+- **Development Checkpoint:** **Cloud Deployment Preparation COMPLETE & Locally Verified** — dual SQLite/PostgreSQL backend (`database/db.py`, `database/migrations/pg/001_initial_*.sql`, `database/migrate.py`), Cloudflare R2/S3 persistent media abstraction (`services/media_storage.py`), multi-user Plant Workspaces + `FG-XXXXXX` invite codes + CSRF/rate limiting (`services/auth.py`, `routes/auth_api.py`, `templates/auth.html`), bundled Linux Devanagari PDF font (`static/fonts/NotoSansDevanagari-Regular.ttf`), Render Blueprint (`render.yaml`), backup/migration utilities (`scripts/backup_cloud.py`, `scripts/migrate_sqlite_to_pg.py`, `scripts/migrate_uploads_to_r2.py`), and offline PWA cold-start & `401` sync hardening (`fieldgenius-shell-v14`).
 - **Exact Next Actions:**
-  1. Authorize and provide the target GitHub repository URL to push the verified local `master` history publicly.
-  2. Approve a production deployment plan (managed HTTPS + WSGI server + persistent DB & uploaded media storage) when ready to host publicly.
+  1. Push the verified cloud-readiness checkpoint commit to `https://github.com/purti14/FIELDGENIUS`.
+  2. Provision free **Supabase PostgreSQL (IPv4 Supavisor Pooler)**, **Cloudflare R2** (or zero-card **Supabase Storage S3**), and **Render Free Web Service** following `CLOUD_DEPLOYMENT.md`, then execute the Post-Deploy Live Cloud Acceptance Checklist.
 
 ---
 
@@ -47,7 +47,8 @@
 - `733c1de` — AT2 and AT3 acceptance fixes (compact dashboard header, OpenCV dark-contrast fix, offline bootstrap cache fix, 0-byte photo guard)
 - `110c14c` — Offline SW hardening, local CA TLS support, security headers, and brand logo redesign
 - `afdb169` — Final prototype: Light/Dark/System themes, inline translations, SW `v13`, and GitHub showcase docs
-- *(Current Commit)* — Physical Android Samsung Galaxy S24 offline acceptance verification & final documentation checkpoint
+- `e16b3ab` — Physical Android Samsung Galaxy S24 offline acceptance verification & published to GitHub
+- *(Current Commit)* — Cloud deployment readiness (dual SQLite/PostgreSQL, Cloudflare R2/S3 storage, multi-user Plant Workspaces, Linux Hindi PDF font, Render Blueprint & offline PWA cloud resilience)
 
 ---
 

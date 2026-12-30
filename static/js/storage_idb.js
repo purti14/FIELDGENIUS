@@ -282,10 +282,37 @@ window.FG_STORAGE = (function () {
   async function cacheBootstrapData(payload) {
     if (!payload) return;
     const db = await open();
+
+    // Workspace-scoped cache hygiene: when switching accounts on a shared device,
+    // clear stale synced caches from the previous workspace while NEVER touching pending_sync records.
+    const nextWsKey =
+      payload.workspace_id === null || payload.workspace_id === undefined
+        ? "local"
+        : `ws_${payload.workspace_id}`;
+    let switchedWorkspace = false;
+    try {
+      const prevWsKey = localStorage.getItem("fg_active_workspace");
+      if (prevWsKey && prevWsKey !== nextWsKey) {
+        switchedWorkspace = true;
+      }
+      localStorage.setItem("fg_active_workspace", nextWsKey);
+    } catch (_e) {}
+
     const tx = db.transaction(["assets_cache", "knowledge_cache", "inspections"], "readwrite");
     const assetStore = tx.objectStore("assets_cache");
     const knowledgeStore = tx.objectStore("knowledge_cache");
     const inspStore = tx.objectStore("inspections");
+
+    if (switchedWorkspace) {
+      assetStore.clear();
+      knowledgeStore.clear();
+      const allCached = await reqToPromise(inspStore.getAll());
+      for (const rec of allCached || []) {
+        if (rec && rec.sync_status !== "pending_sync") {
+          inspStore.delete(rec.client_uuid);
+        }
+      }
+    }
 
     (payload.assets || []).forEach((asset) => {
       if (asset && asset.asset_tag) assetStore.put(asset);

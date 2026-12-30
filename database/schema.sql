@@ -5,7 +5,8 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS assets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    asset_tag TEXT NOT NULL UNIQUE,
+    workspace_id INTEGER,
+    asset_tag TEXT NOT NULL,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
     location TEXT DEFAULT '',
@@ -14,6 +15,9 @@ CREATE TABLE IF NOT EXISTS assets (
     notes TEXT DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_assets_ws_tag
+    ON assets (COALESCE(workspace_id, 0), UPPER(asset_tag));
 
 CREATE TABLE IF NOT EXISTS inspections (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

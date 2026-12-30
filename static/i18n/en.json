@@ -330,5 +330,6 @@
   "memory.decision_action_label": "Decision / Corrective Action:",
   "memory.probable_cause": "Probable Cause",
   "memory.recommended_action": "Recommended Action",
-  "memory.safety_precaution": "Safety Precaution"
+  "memory.safety_precaution": "Safety Precaution",
+  "sync.auth_expired": "Session expired — sign in to synchronize pending records (saved safely offline)."
 }

@@ -1,0 +1,51 @@
+# Render Blueprint for FIELDGENIUS (Free Tier — ₹0/month)
+# Configure Supabase PostgreSQL (IPv4 Supavisor Pooler) and Cloudflare R2/S3
+# secrets in the Render Dashboard when prompted (sync: false).
+
+services:
+  - type: web
+    name: fieldgenius
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/health
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m database.migrate && gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: FORCE_SECURE_COOKIES
+        value: "true"
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: SKIP_STARTUP_DB_INIT
+        value: "true"
+      - key: STORAGE_BACKEND
+        value: r2
+      - key: R2_REGION
+        value: auto
+      - key: R2_PRESIGN_EXPIRY_SEC
+        value: "900"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ENDPOINT_URL
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

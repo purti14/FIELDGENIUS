@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/icon-192.png', v=asset_version) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=asset_version) }}">
   <meta name="fg-asset-version" content="{{ asset_version }}">
+  <meta name="fg-csrf-token" content="{{ csrf_token }}">
   <script>
     (function () {
       try {
@@ -22,6 +23,31 @@
         document.documentElement.setAttribute("data-theme-pref", pref);
         document.documentElement.style.colorScheme = resolved;
       } catch (_e) {}
+
+      // Automatically attach X-CSRF-Token on same-origin state-changing fetch requests
+      if (typeof window.fetch === "function") {
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          try {
+            var meta = document.querySelector('meta[name="fg-csrf-token"]');
+            var token = meta ? meta.getAttribute("content") : "";
+            var method = (init && init.method) || (input && input.method) || "GET";
+            var upperMethod = String(method).toUpperCase();
+            var reqUrl = typeof input === "string" ? input : (input && input.url) || "";
+            var isSameOrigin = !reqUrl || reqUrl.startsWith("/") || reqUrl.startsWith(window.location.origin);
+            if (token && isSameOrigin && upperMethod !== "GET" && upperMethod !== "HEAD" && upperMethod !== "OPTIONS") {
+              var nextInit = Object.assign({}, init || {});
+              var hdrs = new Headers(nextInit.headers || (input && input.headers) || {});
+              if (!hdrs.has("X-CSRF-Token")) {
+                hdrs.set("X-CSRF-Token", token);
+              }
+              nextInit.headers = hdrs;
+              return origFetch(input, nextInit);
+            }
+          } catch (_err) {}
+          return origFetch(input, init);
+        };
+      }
     })();
   </script>
   {% block extra_head %}{% endblock %}
@@ -70,6 +96,19 @@
 
       <div class="fg-sidebar-footer">
         <button type="button" class="btn btn-sm" data-open-lang-modal data-i18n="nav.languages">Language Packs</button>
+        {% if current_user %}
+        <div class="fg-workspace-card">
+          <div class="fg-workspace-name">{{ current_user.workspace_name or 'Plant Workspace' }}</div>
+          <div class="fg-workspace-user">{{ current_user.full_name }}</div>
+          {% if current_user.workspace_invite_code %}
+          <div class="fg-workspace-invite">Invite: <code>{{ current_user.workspace_invite_code }}</code></div>
+          {% endif %}
+          <form method="post" action="{{ url_for('auth.logout_submit') }}" style="margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-sm" style="margin-bottom:0;">Sign Out</button>
+          </form>
+        </div>
+        {% endif %}
       </div>
     </aside>
 
@@ -114,6 +153,13 @@
             <span class="fg-theme-icon" aria-hidden="true"></span>
             <span class="fg-theme-label" data-i18n="theme.light">Light</span>
           </button>
+
+          {% if current_user %}
+          <form method="post" action="{{ url_for('auth.logout_submit') }}" class="fg-topbar-logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="fg-lang-btn" title="Sign Out ({{ current_user.email }})">Sign Out</button>
+          </form>
+          {% endif %}
         </div>
       </header>
 

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import uuid
+import tempfile
+from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
-from config import Config
 from services.asr_engine import get_asr_status, transcribe_audio_file
 
 asr_bp = Blueprint("asr_api", __name__, url_prefix="/api/asr")
@@ -27,13 +27,9 @@ def asr_transcribe():
     if audio_file is None:
         return jsonify({"error": "Audio file is required under field 'audio'."}), 400
 
-    Config.ensure_directories()
-    temp_path = Config.UPLOAD_DIR / f"asr_tmp_{uuid.uuid4().hex[:10]}.webm"
-    audio_file.save(str(temp_path))
-
-    try:
+    with tempfile.TemporaryDirectory(prefix="fg_asr_") as tmp:
+        temp_path = Path(tmp) / "clip.webm"
+        audio_file.save(str(temp_path))
         result = transcribe_audio_file(temp_path, language_code=language)
-    finally:
-        temp_path.unlink(missing_ok=True)
 
     return jsonify(result)
