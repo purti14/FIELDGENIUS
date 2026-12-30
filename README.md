@@ -144,18 +144,20 @@ Android Chrome requires a **trusted secure context** for Camera, Microphone, and
 
 ---
 
-## Honest Capability Matrix & Known Limitations
+## Honest Capability Matrix & Verification Status
 
-| Capability | Current Status | Notes |
+| Capability | Verification Level | Notes |
 | :--- | :--- | :--- |
-| **Offline Shell, IndexedDB, OCR (`en`/`hi`), Offline PDF, Duplicate-Safe Sync** | **Implemented & Automated Verified** | Tested in real Google Chrome CDP with `Network.emulateNetworkConditions(offline=True)` and full browser close/reopen. |
-| **Light, Dark & System Themes** | **Implemented & Automated Verified** | Zero-FOUC load, persistent across reloads/restarts, verified on Desktop (`1366×900`) and Mobile (`390×844`). |
-| **Physical Android Online Inspection (Camera, Mic, Hindi, History, PDF)** | **Physical Device Verified** | Verified on real Android hardware over local HTTPS (`ANDR-T401`). |
-| **Physical Android Airplane Mode Reload** | **Requires Trusted HTTPS / `adb reverse`** | Blocked on self-signed LAN dev cert by Chrome's SW security policy; works cleanly over `adb reverse` (`localhost`) or trusted public HTTPS deployment. |
-| **OpenCV Baseline Indicators & Visual Diff** | **Local Server Only** | Runs in Python on Flask (not browser WASM). Offline inspections queue cleanly and auto-analyze on sync. Not a trained ML defect classifier. |
+| **Offline Shell, Navigation, IndexedDB, Offline PDF, Reconnect Sync** | **Physical Device Verified (Samsung Galaxy S24) + Automated Chrome CDP** | Verified physically in Airplane Mode on Samsung Galaxy S24 via USB `adb reverse` (`http://localhost:5000`) with `fieldgenius-shell-v13`, plus automated Chrome CDP with full browser restart. |
+| **Physical Camera, Rear Lens, Audio Recording & Offline Inspection** | **Physical Device Verified (Samsung Galaxy S24)** | Verified on real Android hardware (`ANDR-T401` online `id=12` with photo + `77.7 KB` audio, and offline Airplane Mode `id=14` synced with `196.8 KB` photo, OpenCV overlay & diff). |
+| **Light, Dark & System Themes** | **Physical Device Verified (Samsung Galaxy S24) + Automated Chrome CDP** | Zero-FOUC load, persistent across reloads/restarts, verified on Samsung Galaxy S24 and Chrome Desktop (`1366×900`) / Mobile (`390×844`). |
+| **English & Hindi Live UI Switching (Online & Offline)** | **Physical Device Verified (Samsung Galaxy S24) + Automated Chrome CDP** | `316` 1:1 matched keys; original technician observations preserved verbatim with separate inline optional translations. |
+| **Duplicate-Safe Synchronization (`client_uuid`)** | **Automated Chrome CDP & Backend Verified** | Confirmed `0` duplicate SQLite rows and `0` orphan upload files on repeated sync requests. |
+| **Local Wi-Fi LAN HTTPS Airplane Mode (Self-Signed Dev Cert)** | **Browser Security Limitation** | Chrome blocks Service Workers on untrusted self-signed LAN dev certs; resolved via USB `adb reverse` (`http://localhost:5000`) locally or managed trusted HTTPS in production deployment. |
+| **OpenCV Baseline Indicators & Visual Diff** | **Local Server Only (Automated + Sync Verified)** | Runs in Python on Flask (not browser WASM). Offline inspections queue cleanly and auto-analyze on sync. Not a trained ML defect classifier. |
 | **22 Scheduled Indian Languages** | **EN + HI Full; 21 Planned** | Full registry + on-demand `tessdata_fast` OCR pack support; UI translations for the other 21 languages fall back transparently to English. |
 | **Local Offline Speech-to-Text (`IndicConformer`)** | **Pluggable Hook (Not Installed)** | Offline `MediaRecorder` audio capture + manual text entry work today; optional ~629 MB ONNX ASR pack is not bundled. |
-| **Optional Gemini Vision API** | **Integrated (Fallback Verified)** | Gracefully skips when offline or unconfigured; requires an active `GEMINI_API_KEY` for live online calls. |
+| **Optional Gemini Vision API** | **Integrated (Fallback Verified; Live Key Not Tested)** | Gracefully skips when offline or unconfigured; requires an active `GEMINI_API_KEY` for live online calls. |
 
 ---
 

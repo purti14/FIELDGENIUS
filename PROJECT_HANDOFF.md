@@ -1,52 +1,71 @@
-# FIELDGENIUS — Project Handoff & Final Prototype Checkpoint
+# FIELDGENIUS — Project Handoff & Final Acceptance Checkpoint
 
-- **Handoff Timestamp:** 2026-12-30 23:05 IST
+- **Handoff Timestamp:** 2026-12-31 00:30 IST
 - **Project Root:** `C:\FIELDGENIUS`
 - **Current Version / Asset Tag:** `1.0.0-mvp` (`ASSET_VERSION = "20261230v13"`, Service Worker cache `fieldgenius-shell-v13`)
-- **Development Checkpoint:** Final prototype polish, **Light / Dark / System theme engine**, inline translation composer, redesigned **FIELDGENIUS** SVG/PNG/ICO brand suite, hardened Service Worker (`fieldgenius-shell-v13`), security headers, automated Chrome CDP offline/theme/regression verification, and GitHub showcase `README.md` are **complete**.
+- **Development Checkpoint:** **Final Product Acceptance Testing COMPLETE** — including verified **physical Samsung Galaxy S24 offline & Airplane Mode acceptance testing** via USB `adb reverse` (`http://localhost:5000`), full Light/Dark/System themes, redesigned brand identity, inline optional translations, automated Chrome CDP offline/persistence/sync tests, and backend/security regression verification.
 - **Exact Next Actions:**
-  1. Authorize/provide the target GitHub repository URL to push the verified local `master` history publicly.
-  2. Optionally verify physical Android Airplane Mode via `adb reverse tcp:5000 tcp:5000` (`http://localhost:5000`) or once deployed to a trusted public HTTPS domain.
-  3. Approve production deployment plan (managed HTTPS + persistent DB/media storage + WSGI server) when ready.
+  1. Authorize and provide the target GitHub repository URL to push the verified local `master` history publicly.
+  2. Approve a production deployment plan (managed HTTPS + WSGI server + persistent DB & uploaded media storage) when ready to host publicly.
 
 ---
 
-## 1. Completed Milestones
+## 1. Acceptance Testing Matrix (Physical Android vs. Automated Chrome CDP)
 
-- **Days 1–3 MVP (`1ad8568`):** Mobile-first responsive UI, 22+1 Indian language registry, full EN/HI localization, Camera + MediaRecorder + locally cached Tesseract.js OCR + IndexedDB + SQLite FTS5 + OpenCV baseline visual analysis + 3-mode Previous-vs-Current comparison + Industrial Knowledge Memory + dual Offline `jsPDF` & Server `ReportLab` PDFs + optional Gemini Vision + duplicate-safe synchronization.
-- **AT2 & AT3 Fixes (`733c1de`):** Removed `"FIELD JOURNAL // UNIT OPERATIONS"` eyebrow, compacted dashboard welcome panel, fixed OpenCV `dark_contrast_coverage_pct` calculation (`78.0% → 0.61%` on clean `COMP-X500`, exact `5.29%` on genuine dark-stain test), fixed fresh-device offline inspection bootstrap caching in `storage_idb.js`, and added empty/corrupt file guard in `camera.js`.
-- **Offline SW Hardening, Local CA TLS, Security & Logo Redesign (`110c14c`):** Diagnosed Android Airplane Mode failure (Chrome rejects SW on untrusted `adhoc` TLS cert while `.catch(() => {})` hid it), upgraded SW with resilient precaching + `ignoreSearch` navigation fallback, added full SW diagnostics (`window.FG_NETWORK.getServiceWorkerStatus()`), added `/favicon.ico`, added `scripts/generate_local_ca.py` + automatic local cert loading in `app.py`, added defensive HTTP headers & JSON `413`/`500` handlers, and redesigned the complete `FIELDGENIUS` chamfered-housing optical lens SVG/PNG/ICO brand system.
-- **Final Prototype Delivery (Current Commit):**
-  - Complete **Light Mode**, **Dark Mode**, and **System (`Auto`)** theme engine (`static/js/theme.js`, zero-FOUC boot script in `base.html`, full semantic CSS tokens across all pages, forms, modals, tables, timeline, comparison slider, and adaptive SVG logo).
-  - Replaced back-to-back `window.prompt()` dialogs with a themed **inline optional translation composer** (`static/js/translations_ui.js`).
-  - Upgraded Service Worker to `fieldgenius-shell-v13` (`41` precached assets including `/static/js/theme.js`).
-  - Updated showcase `README.md` with verified Light & Dark desktop/mobile screenshots (`docs/screenshots/`).
+| Acceptance Area | Physical Device (Samsung Galaxy S24) | Automated Chrome CDP / Backend | Verified Evidence |
+| :--- | :--- | :--- | :--- |
+| **Dashboard Load & Refresh in Airplane Mode** | **PASS** *(USB `adb reverse` / `http://localhost:5000`)* | **PASS** *(CDP `offline=True` + browser reopen)* | `fieldgenius-shell-v13` (`41` cached assets) served Dashboard cleanly offline with no connection error. |
+| **Offline Multi-Page Navigation** | **PASS** | **PASS** | Dashboard, Inspect, History, and Knowledge Memory navigated cleanly while disconnected. |
+| **English / Hindi UI Switching (Online & Offline)** | **PASS** | **PASS** | `316/316` 1:1 matched keys (`0` Devanagari in `en.json`); live EN ↔ HI toggle worked offline. |
+| **Light / Dark / System Theme Switching & Persistence** | **PASS** *(Light/Dark verified on S24)* | **PASS** *(Light/Dark/System + zero-FOUC reopen)* | Semantic theme tokens verified across all pages, modals, and inline forms (`overflowX: false`). |
+| **Camera Access, Rear Lens & Physical Photo Capture** | **PASS** | **PASS** *(virtual stream + upload fallback)* | Real S24 photos persisted on disk: `img_andr-t401_2636f70331.jpg` (`213,941 B`) & `img_andr-t401_a5d9876277.jpg` (`196,815 B`). |
+| **Microphone Permission & Audio Recording** | **PASS** | **PASS** *(Chrome virtual mic)* | Real S24 audio verified on disk on `ANDR-T401` (`id=12`, `aud_andr-t401_3881b6892b.webm`, `77,681 B`). *(Note: offline synced row `id=14` synced with photo/overlay/diff and no attached audio blob on that record.)* |
+| **Offline Inspection Creation & IndexedDB Persistence** | **PASS** | **PASS** | Saved locally in Airplane Mode (`created_offline = 1`), persisted offline across navigation/refresh. |
+| **Offline PDF Generation & Download (`jsPDF`)** | **PASS** | **PASS** | Generated & downloaded offline on S24 and visually verified in Chrome (`200–259 KB`, `%PDF-1.3`, shaped Hindi). |
+| **Reconnection Synchronization & Pending Sync → 0** | **PASS** | **PASS** | Row `id=14` (`client_uuid: 33277ce7-607a-4ec1-aefa-e7e28056db92`, `ANDR-T401`, `created_offline=1`) synced at `2026-12-30T18:57:18Z`, Pending Sync returned to `0`, auto-enriched with OpenCV overlay (`133,457 B`) & previous-vs-current diff (`91,412 B`). |
+| **Duplicate-Safe Synchronization (`client_uuid`)** | **NOT INDIVIDUALLY RE-TESTED ON S24** | **PASS** *(DB verified `0` duplicates)* | SQLite verified `0` duplicate `client_uuid`s and `0` duplicate `asset_tag`s; backend duplicate-POST tests confirmed HTTP `200 already_synced` and `0` orphan upload files. |
+| **Server-Side Archival PDF (`ReportLab`)** | **PASS** | **PASS** | Verified valid `%PDF-` downloads for `ANDR-T401` (`id=12` & `id=14`), `COMP-X500`, `VALV-OFF3`, and `OFFL-T501`. |
+| **Live Online Gemini Vision API** | **NOT TESTED** | **NOT TESTED** *(fallback PASS)* | No `GEMINI_API_KEY` configured; graceful unconfigured/offline fallback verified. |
 
 ---
 
 ## 2. Database & Data Preservation (`instance/fieldgenius.db`)
 
-- **Latest Pre-Delivery Backup:** `C:\Users\purti\.gemini\antigravity\brain\a2618d0e-dcfb-424f-8e7c-ff1974075638\scratch\fieldgenius_backup_pre_delivery_20261230.db` (`94,208` bytes)
-- **Live Preserved State (All IDs & Media Intact):**
+- **Pre-Delivery Backup:** `C:\Users\purti\.gemini\antigravity\brain\a2618d0e-dcfb-424f-8e7c-ff1974075638\scratch\fieldgenius_backup_pre_delivery_20261230.db` (`94,208` bytes)
+- **Current Preserved SQLite State (Verified Zero Duplicates):**
   - **8 Assets:** `PUMP-A104` (1), `VALVE-B207` (2), `MTR-C312` (3), `HEX-D088` (4), `COMP-X500` (5), `VALV-OFF3` (6), `ANDR-T401` (7), `OFFL-T501` (8)
-  - **10 Inspections:** `5` preserved `DEMO / SAMPLE` records (`is_sample = 1`) + `5` real records (`2 × COMP-X500`, `1 × VALV-OFF3`, `1 × ANDR-T401`, `1 × OFFL-T501`)
+  - **11 Inspections (`0` duplicate UUIDs):**
+    - `5` preserved `DEMO / SAMPLE` records (`is_sample = 1`)
+    - `6` real acceptance-test records (`is_sample = 0`): `2 × COMP-X500` (ids `9, 10`), `1 × VALV-OFF3` (id `11`), `2 × ANDR-T401` (id `12` physical online + id `14` physical offline Airplane Mode synced), `1 × OFFL-T501` (id `13`)
   - **4 Playbooks / 4 FTS5 rows** intact.
 
 ---
 
-## 3. Verification Summary (2026-12-30)
+## 3. Git Checkpoint History (Local `master`, Clean Tree)
 
-- **Backend & Security Regression (`PASS`):** `25/25` routes HTTP `200`, `316/316` EN/HI matched keys (`0` Devanagari in `en.json`), security headers (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`), FTS5 search (`2` matches), OpenCV `COMP-X500` (`0.61%` dark contrast), server PDF (`202,684 B`, `%PDF-`).
-- **Light / Dark / System Theme Suite (`PASS`):** Verified in real Google Chrome CDP on Desktop (`1366×900`) and Mobile (`390×844`) across `/`, `/inspect`, `/history`, `/knowledge?asset=COMP-X500`, Language Packs modal, and inline translation form (`overflowX: false`, `0` uncaught JS exceptions, OS `prefers-color-scheme` live response verified, persistence across reload & full Chrome close/reopen verified).
-- **Offline Acceptance Suite (`fieldgenius-shell-v13`, `PASS` Automated):** `41` assets cached including `theme.js`, `controlled: true`, offline Dashboard reload, offline EN ↔ HI & Dark Mode switching, offline PDF download (`200,447 B`, `%PDF-1.3`), and full browser restart offline persistence (`0` uncaught JS exceptions).
-- **Physical Android Status:** Online inspection workflow (`ANDR-T401`: camera, rear lens, mic, Hindi, history, refresh, PDF, sync) **PASSED on physical Android**; Airplane Mode offline reload on physical Android remains **pending verification over `adb reverse` (`http://localhost:5000`) or trusted public HTTPS** (not marked passed until physically confirmed).
+- `1ad8568` — Day 3 checkpoint and project handoff
+- `733c1de` — AT2 and AT3 acceptance fixes (compact dashboard header, OpenCV dark-contrast fix, offline bootstrap cache fix, 0-byte photo guard)
+- `110c14c` — Offline SW hardening, local CA TLS support, security headers, and brand logo redesign
+- `afdb169` — Final prototype: Light/Dark/System themes, inline translations, SW `v13`, and GitHub showcase docs
+- *(Current Commit)* — Physical Android Samsung Galaxy S24 offline acceptance verification & final documentation checkpoint
 
 ---
 
-## 4. Exact Startup Commands
+## 4. Remaining Limitations (Honest Disclosure)
+
+1. **Local Wi-Fi Self-Signed HTTPS:** Chrome blocks Service Workers on untrusted self-signed LAN dev certificates. USB `adb reverse` (`http://localhost:5000`) solves this locally with zero certificate setup, and managed TLS will solve it permanently on public deployment.
+2. **Server-Side OpenCV:** OpenCV visual indicators & visual diffs execute on the Flask backend (not browser WASM); offline captures queue cleanly and receive OpenCV analysis automatically upon sync. OpenCV provides baseline visual indicators only, not trained ML defect classification.
+3. **Offline Speech-to-Text (`IndicConformer`) & Local ONNX ML Models:** Optional model add-ons are not bundled; offline audio recording (`MediaRecorder`) and manual text entry remain active.
+4. **Remaining 21 Scheduled Indian Languages:** Registered transparently in `languages.json` with on-demand `tessdata_fast` OCR support; full UI dictionaries are implemented for English and Hindi only (fallback to English).
+5. **Server ReportLab Devanagari Shaping:** Server ReportLab embeds `Nirmala.ttc` without HarfBuzz matra shaping; client-side offline `jsPDF` renders shaped Hindi via browser canvas.
+6. **Live Gemini Vision API:** Tested for graceful unconfigured/offline fallback only; live online API call requires setting `GEMINI_API_KEY` in `.env`.
+
+---
+
+## 5. Exact Startup Commands
 
 ```powershell
-# Localhost (Desktop & Android USB `adb reverse tcp:5000 tcp:5000`)
+# Desktop & Android USB `adb reverse tcp:5000 tcp:5000` (open http://localhost:5000 on phone)
 .\.venv\Scripts\python.exe app.py --host 127.0.0.1 --port 5000
 
 # Local Wi-Fi HTTPS (Private network only)
