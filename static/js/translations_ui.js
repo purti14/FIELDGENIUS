@@ -1,8 +1,8 @@
 /**
  * FIELDGENIUS Optional Separate Translation UI Helper
  * Renders View Translation / Hide Translation toggle, Remove Translation button,
- * and + Add Translation button on inspection records across Dashboard, History,
- * and Knowledge Memory WITHOUT ever modifying original technician observations.
+ * and an inline themed + Add Translation composer (no browser window.prompt)
+ * across Dashboard, History, and Knowledge Memory WITHOUT modifying original notes.
  */
 
 window.FG_TRANSLATIONS = (function () {
@@ -18,13 +18,32 @@ window.FG_TRANSLATIONS = (function () {
     return window.FG_I18N ? window.FG_I18N.t(key, fallback) : fallback;
   }
 
+  function buildLanguageOptions(defaultCode) {
+    const langs =
+      window.FG_I18N && typeof window.FG_I18N.getLanguages === "function"
+        ? window.FG_I18N.getLanguages()
+        : [
+            { code: "en", name: "English", native_name: "English" },
+            { code: "hi", name: "Hindi", native_name: "हिन्दी" },
+          ];
+    return langs
+      .map((l) => {
+        const sel = l.code === defaultCode ? " selected" : "";
+        return `<option value="${escapeHtml(l.code)}"${sel}>${escapeHtml(l.name)} (${escapeHtml(l.code.toUpperCase())})</option>`;
+      })
+      .join("");
+  }
+
   function renderControls(item) {
     const uuid = item.client_uuid || "";
-    const notes = item.translated_notes && typeof item.translated_notes === "object"
-      ? item.translated_notes
-      : {};
+    const notes =
+      item.translated_notes && typeof item.translated_notes === "object"
+        ? item.translated_notes
+        : {};
     const entries = Object.entries(notes);
     const hasTranslations = entries.length > 0;
+    const defaultTarget =
+      window.FG_I18N && window.FG_I18N.getLanguage() === "hi" ? "hi" : "en";
 
     const drawerHtml = hasTranslations
       ? `
@@ -52,6 +71,25 @@ window.FG_TRANSLATIONS = (function () {
       `
       : "";
 
+    const inlineFormHtml = `
+      <form class="translation-inline-form" data-trans-form="${escapeHtml(uuid)}" hidden>
+        <div class="mono muted" style="font-size:0.68rem;font-weight:700;">
+          ${escapeHtml(tr("history.trans_header", "SEPARATE TRANSLATION NOTE (ORIGINAL PRESERVED)"))}
+        </div>
+        <div class="translation-inline-row">
+          <select class="select fg-trans-lang-input" aria-label="${escapeHtml(tr("trans.lang_label", "Target Language"))}">
+            ${buildLanguageOptions(defaultTarget)}
+          </select>
+          <input type="text" class="input fg-trans-text-input" required
+                 placeholder="${escapeHtml(tr("trans.text_placeholder", "Enter optional translation note (original observation stays unchanged)..."))}" />
+        </div>
+        <div class="translation-inline-row">
+          <button type="submit" class="btn btn-primary btn-sm">${escapeHtml(tr("trans.save", "Save Translation"))}</button>
+          <button type="button" class="btn btn-ghost btn-sm fg-cancel-trans-btn">${escapeHtml(tr("trans.cancel", "Cancel"))}</button>
+        </div>
+      </form>
+    `;
+
     const toggleBtnHtml = hasTranslations
       ? `
         <button type="button" class="btn btn-sm fg-toggle-trans-btn" data-uuid="${escapeHtml(uuid)}" aria-expanded="false">
@@ -68,6 +106,7 @@ window.FG_TRANSLATIONS = (function () {
 
     return `
       ${drawerHtml}
+      ${inlineFormHtml}
       <div class="translation-toggle-row">
         ${toggleBtnHtml}
         ${addBtnHtml}
@@ -94,21 +133,34 @@ window.FG_TRANSLATIONS = (function () {
     });
 
     root.querySelectorAll(".fg-add-trans-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         const uuid = btn.getAttribute("data-uuid");
-        const defaultTarget = window.FG_I18N && window.FG_I18N.getLanguage() === "hi" ? "hi" : "en";
-        const targetLang = window.prompt(
-          tr("history.trans_prompt_lang", "Target translation language code (e.g. en, hi, mr, ta):"),
-          defaultTarget
-        );
-        if (!targetLang || !targetLang.trim()) return;
-        const text = window.prompt(
-          tr("history.trans_prompt_text", "Enter separate translation note (original observation will NOT be modified):")
-        );
-        if (!text || !text.trim()) return;
+        const form = root.querySelector(`[data-trans-form="${CSS.escape(uuid)}"]`);
+        if (!form) return;
+        form.hidden = !form.hidden;
+        if (!form.hidden) {
+          const textInput = form.querySelector(".fg-trans-text-input");
+          if (textInput) textInput.focus();
+        }
+      });
+    });
 
-        const cleanLang = targetLang.trim().toLowerCase();
-        const cleanText = text.trim();
+    root.querySelectorAll(".translation-inline-form").forEach((form) => {
+      const cancelBtn = form.querySelector(".fg-cancel-trans-btn");
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", () => {
+          form.hidden = true;
+        });
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const uuid = form.getAttribute("data-trans-form");
+        const langEl = form.querySelector(".fg-trans-lang-input");
+        const textEl = form.querySelector(".fg-trans-text-input");
+        const cleanLang = (langEl ? langEl.value : "en").trim().toLowerCase();
+        const cleanText = (textEl ? textEl.value : "").trim();
+        if (!uuid || !cleanLang || !cleanText) return;
 
         if (window.FG_STORAGE) {
           await window.FG_STORAGE.addSeparateTranslation(uuid, cleanLang, cleanText);
@@ -117,11 +169,16 @@ window.FG_TRANSLATIONS = (function () {
           await fetch(`/api/inspections/${encodeURIComponent(uuid)}/translations`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lang: cleanLang, text: cleanText, source: "technician_translation" }),
+            body: JSON.stringify({
+              lang: cleanLang,
+              text: cleanText,
+              source: "technician_translation",
+            }),
           });
         } catch (_err) {
           // Stored locally in IndexedDB when offline
         }
+        form.hidden = true;
         if (window.FG_STORAGE) {
           window.FG_STORAGE.showToast(
             `${tr("history.trans_saved_toast", "Saved separate translation note.")} (${cleanLang.toUpperCase()})`

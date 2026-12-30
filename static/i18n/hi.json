@@ -8,6 +8,15 @@
   "nav.languages": "भाषा पैक",
   "nav.languages_short": "पैक",
 
+  "theme.light": "लाइट",
+  "theme.dark": "डार्क",
+  "theme.system": "ऑटो",
+  "theme.toggle_title": "थीम",
+  "trans.save": "अनुवाद सहेजें",
+  "trans.cancel": "रद्द करें",
+  "trans.lang_label": "लक्ष्य भाषा",
+  "trans.text_placeholder": "वैकल्पिक अनुवाद नोट लिखें (मूल टिप्पणी अपरिवर्तित रहेगी)...",
+
   "status.checking": "जाँच हो रही है...",
   "status.offline_short": "ऑफ़लाइन",
   "status.ready_short": "ऑनलाइन",

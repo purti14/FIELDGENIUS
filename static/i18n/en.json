@@ -8,6 +8,15 @@
   "nav.languages": "Language Packs",
   "nav.languages_short": "Packs",
 
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "theme.system": "Auto",
+  "theme.toggle_title": "Theme",
+  "trans.save": "Save Translation",
+  "trans.cancel": "Cancel",
+  "trans.lang_label": "Target Language",
+  "trans.text_placeholder": "Enter optional translation note (original observation stays unchanged)...",
+
   "status.checking": "Checking...",
   "status.offline_short": "Offline",
   "status.ready_short": "Online",

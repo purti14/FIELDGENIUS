@@ -11,6 +11,19 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/icon-192.png', v=asset_version) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=asset_version) }}">
   <meta name="fg-asset-version" content="{{ asset_version }}">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("fg_theme") || "light";
+        var resolved = pref === "system"
+          ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : (pref === "dark" ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-pref", pref);
+        document.documentElement.style.colorScheme = resolved;
+      } catch (_e) {}
+    })();
+  </script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -64,13 +77,13 @@
     <div class="fg-main-column">
       <header class="fg-topbar">
         <a href="{{ url_for('pages.dashboard') }}" class="fg-topbar-brand fg-brand-lockup" aria-label="FIELDGENIUS Home">
-          <svg class="fg-brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
-            <polygon points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" fill="#FFFFFF" stroke="#252824" stroke-width="4" stroke-linejoin="miter"/>
-            <path d="M44.5,23.5 A14.8,14.8 0 1,0 44.5,40.5" fill="none" stroke="#252824" stroke-width="3.6" stroke-linecap="square"/>
+          <svg class="fg-brand-emblem fg-brand-emblem--adaptive" viewBox="0 0 64 64" aria-hidden="true">
+            <polygon class="fg-emblem-housing" points="20,6 44,6 58,20 58,44 44,58 20,58 6,44 6,20" stroke-width="4" stroke-linejoin="miter"/>
+            <path class="fg-emblem-aperture" d="M44.5,23.5 A14.8,14.8 0 1,0 44.5,40.5" fill="none" stroke-width="3.6" stroke-linecap="square"/>
             <line x1="37" y1="32" x2="53" y2="32" stroke="#E87532" stroke-width="3.8" stroke-linecap="square"/>
             <circle cx="32" cy="32" r="5.4" fill="#E87532"/>
-            <line x1="32" y1="6" x2="32" y2="12" stroke="#777D62" stroke-width="2.6"/>
-            <line x1="32" y1="52" x2="32" y2="58" stroke="#777D62" stroke-width="2.6"/>
+            <line class="fg-emblem-tick" x1="32" y1="6" x2="32" y2="12" stroke-width="2.6"/>
+            <line class="fg-emblem-tick" x1="32" y1="52" x2="32" y2="58" stroke-width="2.6"/>
           </svg>
           <div class="fg-brand-wordmark-group">
             <span class="fg-wordmark"><span class="fg-wordmark-field">FIELD</span><span class="fg-wordmark-genius">GENIUS</span></span>
@@ -96,6 +109,11 @@
             <select id="fg-lang-select" class="fg-lang-select" aria-label="Select Language"></select>
             <button type="button" class="fg-lang-btn" data-open-lang-modal data-i18n="nav.languages_short" data-i18n-title="nav.languages" title="Language Packs">Packs</button>
           </div>
+
+          <button type="button" id="fg-theme-toggle" class="fg-theme-btn" data-theme-toggle title="Theme: Light">
+            <span class="fg-theme-icon" aria-hidden="true"></span>
+            <span class="fg-theme-label" data-i18n="theme.light">Light</span>
+          </button>
         </div>
       </header>
 
@@ -169,6 +187,7 @@
   <div id="fg-toast" class="fg-toast" hidden role="status" aria-live="polite"></div>
 
   <script src="{{ url_for('static', filename='vendor/jspdf/jspdf.umd.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v=asset_version) }}" defer></script>
   <script src="{{ url_for('static', filename='js/storage_idb.js', v=asset_version) }}" defer></script>
   <script src="{{ url_for('static', filename='js/i18n.js', v=asset_version) }}" defer></script>
   <script src="{{ url_for('static', filename='js/translations_ui.js', v=asset_version) }}" defer></script>

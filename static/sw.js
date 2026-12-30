@@ -1,5 +1,5 @@
 /* FIELDGENIUS Service Worker (Offline-First Navigation & Asset Shell)
- * Version: fieldgenius-shell-v12
+ * Version: fieldgenius-shell-v13
  *
  * Caching Architecture:
  * - Navigation requests (/, /inspect, /history, /knowledge and query variants):
@@ -15,7 +15,7 @@
  *   Never serve stale cached API responses (handled by IndexedDB offline layer).
  */
 
-const CACHE_NAME = "fieldgenius-shell-v12";
+const CACHE_NAME = "fieldgenius-shell-v13";
 
 const CORE_NAV_ROUTES = [
   "/",
@@ -39,6 +39,7 @@ const APP_SHELL_ASSETS = [
   "/static/i18n/languages.json",
   "/static/i18n/en.json",
   "/static/i18n/hi.json",
+  "/static/js/theme.js",
   "/static/js/storage_idb.js",
   "/static/js/i18n.js",
   "/static/js/translations_ui.js",

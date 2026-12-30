@@ -247,7 +247,7 @@
                         ${escapeHtml(tr("history.cv_edge", "Edge density"))} ${escapeHtml(cv.indicators.edge_density_pct)}%
                         ${
                           cv.comparison_vs_previous
-                            ? `<div style="margin-top:4px;color:#B44E15;"><strong>${escapeHtml(tr("history.cv_diff_label", "Visual Diff vs Prev:"))}</strong> ${escapeHtml(cv.comparison_vs_previous.changed_area_pct)}% (${escapeHtml(cv.comparison_vs_previous.alignment_method)})</div>`
+                            ? `<div style="margin-top:4px;color:var(--ink-signal);"><strong>${escapeHtml(tr("history.cv_diff_label", "Visual Diff vs Prev:"))}</strong> ${escapeHtml(cv.comparison_vs_previous.changed_area_pct)}% (${escapeHtml(cv.comparison_vs_previous.alignment_method)})</div>`
                             : ""
                         }
                       </div>`
@@ -255,7 +255,7 @@
                 }
                 ${
                   gem && gem.summary
-                    ? `<div style="margin:8px 0;padding:8px 10px;background:#FFF7F2;border:1px solid var(--grey);border-left:3px solid var(--orange);font-size:0.78rem;">
+                    ? `<div style="margin:8px 0;padding:8px 10px;background:var(--surface-signal);border:1px solid var(--grey);border-left:3px solid var(--orange);font-size:0.78rem;">
                         <strong>${escapeHtml(tr("inspect.ai_gemini_title", "Gemini Vision Observations (Optional Online)"))}:</strong>
                         ${escapeHtml(gem.summary)}
                       </div>`

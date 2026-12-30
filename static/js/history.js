@@ -48,7 +48,7 @@
     const ind = cv.indicators;
     const comp = cv.comparison_vs_previous;
     return `
-      <div style="font-size:0.76rem;color:#3E423B;">
+      <div style="font-size:0.76rem;color:var(--ink-secondary);">
         <div><strong>${escapeHtml(tr("history.cv_summary_label", "OpenCV Indicators:"))}</strong> ${escapeHtml(tr("history.cv_warm", "Warm hue"))} ${escapeHtml(ind.warm_hue_coverage_pct)}%, ${escapeHtml(tr("history.cv_edge", "Edge density"))} ${escapeHtml(ind.edge_density_pct)}%</div>
         ${
           comp

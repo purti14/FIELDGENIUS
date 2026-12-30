@@ -1,94 +1,174 @@
-# FIELDGENIUS — Industrial Inspection Intelligence
+<p align="center">
+  <img src="static/brand/logo-horizontal-dark.svg" alt="FIELDGENIUS — Industrial Inspection Intelligence" width="420">
+</p>
 
-**Offline-first, multilingual, AI-assisted mobile industrial inspection & Industrial Knowledge Memory platform** designed for small and medium manufacturing industries.
+<h3 align="center">Every component has a history. Now, so does every inspection.</h3>
 
-> *"Every component has a history. Now, so does every inspection."*
-
----
-
-## Core Capabilities
-
-- **Offline-First Hybrid Architecture:** After initial load and Service Worker (`fieldgenius-shell-v9`) precaching, FIELDGENIUS continues working with zero internet or server connectivity — supporting navigation across all 4 pages, camera capture, offline `MediaRecorder` audio recording, cached English/Hindi OCR (`Tesseract.js`), local IndexedDB storage, historical retrieval, side-by-side image comparison, and on-device PDF report generation (`jsPDF`).
-- **Industrial Knowledge Memory:** Connects every photograph, nameplate OCR reading, original-language observation, audio recording, OpenCV visual indicator, previous-vs-current comparison, technician decision, and corrective action to each component's chronological timeline (backed by **SQLite + FTS5** and mirrored in **IndexedDB**).
-- **Previous-vs-Current Image Comparison:** Interactive **Side-by-Side**, **Drag Slider**, and **OpenCV Visual Difference Overlay** (`ORB homography` alignment + CLAHE illumination normalization) framed transparently as human-review indicators.
-- **Honest 3-Tier Visual Analysis Separation:**
-  1. **OpenCV Baseline Visual Indicators** (local, offline — focus, exposure, warm-hue region coverage %, dark contrast %, edge density %, annotated overlay; explicitly labeled *NOT confirmed ML defect detection*).
-  2. **Optional Local Trained ONNX Model** (`models/*.onnx` hook — reports `Not installed` when absent; zero fabricated confidence scores).
-  3. **Optional Online Gemini Vision Observations** (`google-genai` via environment `GEMINI_API_KEY` — strictly optional, never required for core offline workflow).
-- **Multilingual Indian Language Architecture (22 Scheduled Languages + English):**
-  - Complete **English (`en`)** and **Hindi (`hi`)** interface switching (`309` 1:1 matched dictionary keys) with immutable English DOM fallbacks and persistence across refreshes.
-  - All 22 scheduled Indian languages + English registered in the **Language Packs** manager with transparent capability badges (`Implemented`, `Cached Offline`, `Downloadable`, `Planned`, `Optional Add-on`) and on-demand offline `tessdata_fast` OCR pack downloads when online.
-  - **Immutable Original Observations:** Original technician notes and audio recordings are never overwritten when switching UI languages; optional separate translations support `View Translation / Hide Translation / Add / Remove`.
-- **Dual PDF Reports (Offline + Archival Server):**
-  - **Offline Browser PDF (`jsPDF`):** Works in airplane mode; renders Hindi/Indic scripts via native browser HarfBuzz canvas shaping.
-  - **Server Archival PDF (`ReportLab`):** Embeds raw photos, OpenCV annotated overlays, previous-vs-current diff overlays, and separated analysis sections.
-- **Duplicate-Safe Synchronization:** Queued offline IndexedDB records sync idempotently by `client_uuid` to `POST /api/sync/inspection` with automatic retry on reconnect and manual `Sync Now` trigger — preserving pending records until explicit server confirmation.
+<p align="center">
+  <strong>Offline-First, Multilingual, AI-Assisted Mobile Industrial Inspection &amp; Industrial Knowledge Memory</strong><br>
+  Built for maintenance engineers, quality inspectors, and shop-floor technicians in small and medium manufacturing industries.
+</p>
 
 ---
 
-## Quick Start (Windows PowerShell)
+## Why FIELDGENIUS?
 
-### 1. Environment Setup
-```powershell
-cd c:\FIELDGENIUS
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Shop-floor inspections in small and medium manufacturing plants often happen in basements, utility bays, or remote substations with unreliable internet connectivity—and are logged on paper or disconnected phone galleries by technicians speaking regional Indian languages. When the next shift inspects the same pump, valve, or motor, its visual and operational history is lost.
+
+**FIELDGENIUS** solves this through **Industrial Knowledge Memory**: every photograph, equipment nameplate OCR reading, voice recording, original-language technician observation, OpenCV visual indicator, previous-vs-current comparison, technician decision, and corrective action is linked chronologically to a **Component ID**—and continues functioning offline.
+
+---
+
+## Application Showcase
+
+| Desktop — Light Mode | Desktop — Dark Mode |
+| :---: | :---: |
+| ![FIELDGENIUS Light Mode Dashboard](docs/screenshots/dashboard-light.png) | ![FIELDGENIUS Dark Mode Dashboard](docs/screenshots/dashboard-dark.png) |
+
+| Industrial Knowledge Memory (Timeline & Visual Diff) | Mobile Field Workstation (Dark Mode) |
+| :---: | :---: |
+| ![Industrial Knowledge Memory](docs/screenshots/knowledge-dark.png) | ![Mobile Dark Mode](docs/screenshots/mobile-dark.png) |
+
+---
+
+## Key Capabilities
+
+### Core Features (Implemented & Verified)
+- **Industrial Knowledge Memory (`/knowledge`):** Chronological per-component timeline (`First → Previous → Current`), automatic historical lookup during new inspections, SQLite **FTS5** maintenance playbook search & creation, and 3-mode **Previous-vs-Current Comparison** (**Side-by-Side**, **Interactive Drag Slider**, and **OpenCV ORB-Homography Visual Diff Overlay**).
+- **Offline-First Progressive Web Architecture:** Service Worker (`fieldgenius-shell-v13`, 41 precached core assets + navigation fallback) + browser **IndexedDB** (`fieldgenius_offline_v1`) storing images, audio clips, inspection records, and a **duplicate-safe sync queue** keyed by `client_uuid`.
+- **On-Device Offline OCR:** Locally vendored **Tesseract.js v5** (WASM + SIMD) with offline-cached English (`eng`) and Hindi (`hin`) models, automatic Component ID extraction, and editable text fields.
+- **Offline Audio Recording & Original-Language Integrity:** Browser **MediaRecorder API** saves shop-floor voice notes locally in IndexedDB. Original technician observations and languages are preserved verbatim; optional translations are added via an inline composer and stored separately without altering source records.
+- **Multilingual Architecture:** Complete **English (`en`)** and **Hindi (`hi`)** live UI localization (`316` 1:1 matched keys, works offline) backed by an honest 22 Scheduled Indian Languages + English capability registry and on-demand `tessdata_fast` OCR pack manager.
+- **Transparent 3-Tier Visual Inspection:**
+  1. **Local OpenCV (`5.1.0`) Baseline Visual Indicators:** CLAHE illumination normalization, focus/exposure checks, warm-hue coverage %, mathematically verified dark-contrast patch %, edge density %, annotated overlay, and previous-vs-current visual diff.
+  2. **Optional Local ONNX Model Hook (`models/`):** Honestly reports when no trained defect classifier is installed—zero fabricated defect classes or fake confidence scores.
+  3. **Optional Online Gemini Vision (`google-genai`):** Environment-key-only (`GEMINI_API_KEY`) enhancement that degrades gracefully offline or when unconfigured.
+- **Dual PDF Inspection Reports:**
+  - **Offline Client-Side PDF (`jsPDF`):** Runs 100% offline with browser canvas HarfBuzz text shaping for crisp Hindi/Devanagari typography and embedded photographs.
+  - **Server-Side Archival PDF (`ReportLab`):** Embeds photographs, OpenCV overlays, previous-vs-current visual diff, OCR, observations, and separated analysis provenance.
+- **Engineered Light, Dark & System Themes:** Anti-FOUC boot loading, accessible keyboard focus rings, adaptive SVG branding, and persistent preference across refreshes and offline browser restarts.
+
+---
+
+## System Architecture
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    Smartphone / Desktop Browser (PWA)                   │
+│  Camera API · MediaRecorder · Tesseract.js (WASM) · jsPDF · Theme/i18n  │
+│  Service Worker (fieldgenius-shell-v13) · IndexedDB (inspections/queue) │
+└───────────────────────────────┬─────────────────────────────────────────┘
+                                │ Duplicate-safe sync by client_uuid
+                                │ (HTTPS / Localhost)
+┌───────────────────────────────▼─────────────────────────────────────────┐
+│                       Python Flask Local / Cloud API                    │
+│  Blueprints: pages · health · inspection · knowledge · sync · report    │
+│  OpenCV 5.1 (Baseline Indicators + ORB Homography) · ReportLab PDF      │
+│  Optional: Local ONNX Model · Optional Online: Gemini Vision API        │
+└───────────────────────────────┬─────────────────────────────────────────┘
+                                │
+┌───────────────────────────────▼─────────────────────────────────────────┐
+│                   SQLite + FTS5 (instance/fieldgenius.db)               │
+│        assets · inspections · knowledge_entries · knowledge_fts         │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 2. Download Offline Browser Assets (Already Vendored)
-If re-provisioning from a fresh clone:
+---
+
+## Technology Stack
+
+- **Frontend:** Vanilla HTML5, CSS3 (semantic Light/Dark/System variables), ES6+ JavaScript, MediaDevices Camera API, MediaRecorder API, IndexedDB, Service Worker, locally vendored `Tesseract.js 5.1.1` & `jsPDF 2.5.2`
+- **Backend:** Python 3.12, `Flask 3.1.3`, SQLite + `FTS5`, `opencv-python-headless 5.1.0`, `NumPy`, `Pillow`, `ReportLab 5.1.3`, `python-dotenv`, `pyOpenSSL` / `cryptography`
+- **Optional Online AI:** `google-genai` (never required for core workflows)
+
+---
+
+## Local Installation & Running
+
+### 1. Clone & Create Virtual Environment (Windows PowerShell)
+
 ```powershell
+git clone <YOUR_GITHUB_REPO_URL>
+cd FIELDGENIUS
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### 2. Optional Environment Configuration
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env only if you want to add an optional GEMINI_API_KEY or customize FLASK_DEBUG / SECRET_KEY.
+# Leave GEMINI_API_KEY blank for 100% offline/local operation.
+```
+
+### 3. Initialize Seed Data (Idempotent) & Vendor Offline Assets (If Not Present)
+
+```powershell
+.\.venv\Scripts\python.exe -m database.seed
 .\.venv\Scripts\python.exe scripts/vendor_assets.py
 ```
 
-### 3. Initialize & Seed Database (Idempotent)
+### 4. Run FIELDGENIUS Locally
+
 ```powershell
-.\.venv\Scripts\python.exe -m database.seed
-```
-
-### 4. Optional: Configure Gemini Vision (Online Enhancement Only)
-Copy `.env.example` to `.env` and set `GEMINI_API_KEY`:
-```env
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.5-flash
-```
-Leave `GEMINI_API_KEY` blank to run 100% locally/offline with zero external API calls. Never hardcode API keys.
-
-### 5. Run FIELDGENIUS
-
-**Desktop / Local Testing:**
-```powershell
+# Standard Desktop / Localhost (full Camera, Mic, Service Worker & Offline support)
 .\.venv\Scripts\python.exe app.py --host 127.0.0.1 --port 5000
 # Open: http://127.0.0.1:5000
 ```
 
-**Android Smartphone Testing Over Local Wi-Fi (HTTPS Required for Camera, Mic & Service Worker):**
-```powershell
-.\.venv\Scripts\python.exe app.py --host 0.0.0.0 --port 5000 --https
-# Open on phone: https://<your-pc-lan-ip>:5000
-# Accept the local development self-signed certificate warning once.
-```
+### 5. Testing on a Physical Android Smartphone
+
+Android Chrome requires a **trusted secure context** for Camera, Microphone, and Service Worker offline caching:
+
+- **Option A — USB Cable (`adb reverse`, Zero Certificate Setup — Recommended for Offline Testing):**
+  1. Start Flask on `127.0.0.1:5000` (command above).
+  2. Connect Android via USB with USB Debugging enabled and run:
+     ```powershell
+     adb reverse tcp:5000 tcp:5000
+     ```
+  3. Open `http://localhost:5000` in Android Chrome (natively trusted for Camera, Mic, and Service Worker Airplane Mode!).
+
+- **Option B — Local Wi-Fi HTTPS:**
+  ```powershell
+  # Optional: generate SAN-enabled local dev CA & cert in gitignored instance/certs/
+  .\.venv\Scripts\python.exe scripts/generate_local_ca.py --ip <YOUR_PC_LAN_IP>
+
+  # Start over LAN HTTPS (Private Wi-Fi network only)
+  .\.venv\Scripts\python.exe app.py --host 0.0.0.0 --port 5000 --https
+  # Open on Android Chrome: https://<YOUR_PC_LAN_IP>:5000
+  ```
+  *(Note: On untrusted self-signed LAN certs, Chrome allows Camera & Mic after accepting the warning, but blocks Service Worker offline caching until served over `localhost` or a trusted public HTTPS domain.)*
 
 ---
 
-## Live Demonstration Script (For Judges)
+## Honest Capability Matrix & Known Limitations
 
-1. **Dashboard (`/`):** Highlight the editorial *"Industrial Field Journal"* identity, registered plant assets, clearly badged `Demo / Sample` records, instant **English ↔ Hindi** switching, and **`View Translation / Hide Translation`** preserving original Hindi observations verbatim.
-2. **7-Step Inspection Workstation (`/inspect`):**
-   - Capture a component photo (or use file fallback) and run **Offline OCR** (`eng`, `hin`, or `eng+hin`) to auto-extract a Component ID.
-   - Record an **Offline Audio Note** via `MediaRecorder` and type/edit an observation in English or Hindi.
-   - Run **OpenCV Visual Analysis** (Step 05) to show measurable focus, lighting, warm-hue, and edge indicators strictly separated from Local ONNX (not installed) and Optional Gemini Vision.
-   - Review **Historical Knowledge Match** (Step 06) and save the inspection (Step 07).
-3. **Industrial Knowledge Memory (`/knowledge`):** Switch between **Side-by-Side**, **Interactive Drag Slider**, and **OpenCV Visual Diff Overlay**, and scroll through the vertical chronological timeline & FTS5 engineering playbooks.
-4. **Offline Mode Proof:** Stop Flask (or toggle Offline in DevTools), reload `/`, navigate to `/inspect`, run offline OCR, save an inspection to IndexedDB (`Pending Sync` increments), and click **`PDF Report (Offline)`** to download a complete PDF with zero server connection.
-5. **Reconnect & Duplicate-Safe Sync:** Restart Flask, click **`Pending Sync`** in the top bar — watch pending records flush to `0 Pending Sync`, gain OpenCV overlays automatically, and remain duplicate-free on repeated sync clicks.
+| Capability | Current Status | Notes |
+| :--- | :--- | :--- |
+| **Offline Shell, IndexedDB, OCR (`en`/`hi`), Offline PDF, Duplicate-Safe Sync** | **Implemented & Automated Verified** | Tested in real Google Chrome CDP with `Network.emulateNetworkConditions(offline=True)` and full browser close/reopen. |
+| **Light, Dark & System Themes** | **Implemented & Automated Verified** | Zero-FOUC load, persistent across reloads/restarts, verified on Desktop (`1366×900`) and Mobile (`390×844`). |
+| **Physical Android Online Inspection (Camera, Mic, Hindi, History, PDF)** | **Physical Device Verified** | Verified on real Android hardware over local HTTPS (`ANDR-T401`). |
+| **Physical Android Airplane Mode Reload** | **Requires Trusted HTTPS / `adb reverse`** | Blocked on self-signed LAN dev cert by Chrome's SW security policy; works cleanly over `adb reverse` (`localhost`) or trusted public HTTPS deployment. |
+| **OpenCV Baseline Indicators & Visual Diff** | **Local Server Only** | Runs in Python on Flask (not browser WASM). Offline inspections queue cleanly and auto-analyze on sync. Not a trained ML defect classifier. |
+| **22 Scheduled Indian Languages** | **EN + HI Full; 21 Planned** | Full registry + on-demand `tessdata_fast` OCR pack support; UI translations for the other 21 languages fall back transparently to English. |
+| **Local Offline Speech-to-Text (`IndicConformer`)** | **Pluggable Hook (Not Installed)** | Offline `MediaRecorder` audio capture + manual text entry work today; optional ~629 MB ONNX ASR pack is not bundled. |
+| **Optional Gemini Vision API** | **Integrated (Fallback Verified)** | Gracefully skips when offline or unconfigured; requires an active `GEMINI_API_KEY` for live online calls. |
 
 ---
 
-## Known Limitations & Roadmap Beyond MVP
+## Roadmap
 
-- **UI Translations for Remaining 21 Scheduled Indian Languages:** Registered in `static/i18n/languages.json` with honest `Planned (Fallback: EN)` status; complete UI localization is currently implemented and tested for **English (`en`)** and **Hindi (`hi`)**.
-- **Optional Local IndicConformer ASR (~629 MB ONNX):** Architected via `services/asr_engine.py` and `/api/asr/transcribe` as an optional local-server add-on; offline `MediaRecorder` audio recording + manual editing works immediately for all 22 languages + English without requiring the large model download.
-- **Fast 8-Bit Hindi OCR (`hin.traineddata.gz`):** Tested on Devanagari/English labels; complex Hindi conjuncts/matras may have occasional minor typos, so Step 03 keeps extracted OCR text fully editable.
-- **No Certified ML Defect Classifier Included:** `models/` ships empty by default; OpenCV metrics are strictly visual indicators requiring technician verification.
-- **Physical Android Hardware Permissions:** Smartphone live rear camera and microphone streams require HTTPS (`--https`) and interactive user permission approval on the physical device.
+1. **Public HTTPS Cloud Deployment:** Deploy behind Gunicorn/Waitress with managed TLS (enabling zero-friction Android PWA install + Airplane Mode caching), persistent PostgreSQL/SQLite volume, and object storage for inspection media.
+2. **Multi-User Authentication & Plant Workspaces:** Role-based access for technicians, supervisors, and reliability engineers.
+3. **Expanded Regional Indian Language Packs:** Verified UI dictionaries and real-nameplate OCR benchmarks across Marathi, Tamil, Telugu, Gujarati, Bengali, and Kannada.
+4. **Domain-Trained Local ONNX Models:** Optional quantized visual anomaly detectors and local IndicConformer ASR add-on packs for air-gapped plants.
+
+---
+
+## Security & Privacy Notes
+
+- Never commit `.env`, API keys, private TLS keys (`instance/certs/*`), SQLite databases (`instance/fieldgenius.db`), or private inspection media (`instance/uploads/*`) — all excluded via [.gitignore](.gitignore).
+- Set `FLASK_DEBUG=false`, `FORCE_SECURE_COOKIES=true`, and a strong random `SECRET_KEY` before production hosting.

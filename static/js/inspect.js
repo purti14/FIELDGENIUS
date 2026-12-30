@@ -99,7 +99,7 @@
           ? `<div class="photo-plate" style="margin:10px 0;"><img src="${escapeHtml(data.annotated_image_url)}" alt="OpenCV baseline visual indicator overlay"></div>`
           : ""
       }
-      <ul style="margin:8px 0 6px;padding-left:18px;font-size:0.82rem;color:#3E423B;">
+      <ul style="margin:8px 0 6px;padding-left:18px;font-size:0.82rem;color:var(--ink-secondary);">
         ${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
       </ul>
       <p class="muted" style="margin:6px 0 0;font-size:0.75rem;">
@@ -183,7 +183,7 @@
       box.innerHTML = `
         <p class="ai-tier-body" style="margin-bottom:6px;"><strong>${escapeHtml(observations.model || "Gemini Vision")}:</strong> ${escapeHtml(observations.summary)}</p>
         ${features ? `<ul style="margin:4px 0 6px;padding-left:18px;font-size:0.8rem;">${features}</ul>` : ""}
-        ${checks ? `<ul style="margin:4px 0 6px;padding-left:18px;font-size:0.8rem;color:#464A42;">${checks}</ul>` : ""}
+        ${checks ? `<ul style="margin:4px 0 6px;padding-left:18px;font-size:0.8rem;color:var(--ink-secondary);">${checks}</ul>` : ""}
         ${observations.safety_reminder ? `<div class="safety-callout" style="margin-top:6px;">${escapeHtml(observations.safety_reminder)}</div>` : ""}
         <p class="muted" style="margin:6px 0 0;font-size:0.74rem;"><strong>${escapeHtml(tr("gemini.disclaimer_label", "Online AI Notice:"))}</strong> ${escapeHtml(observations.disclaimer || "")}</p>
       `;
