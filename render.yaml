@@ -26,9 +26,9 @@ services:
       - key: SKIP_STARTUP_DB_INIT
         value: "true"
       - key: STORAGE_BACKEND
-        value: r2
+        value: s3
       - key: R2_REGION
-        value: auto
+        sync: false
       - key: R2_PRESIGN_EXPIRY_SEC
         value: "900"
       - key: SECRET_KEY
